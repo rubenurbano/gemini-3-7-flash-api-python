@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo usar la API de Gemini 3.7 Flash con Python — Tutorial Interactivo</title>
+<style>
+:root{--bg:#0a0e1a;--card:#0f172a;--border:#1e3a5f;--accent:#00d4ff;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;--txt:#dbe7f5;--muted:#8fa9c9;--dark:#060a14}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden;background-image:radial-gradient(ellipse 800px 400px at 80% -10%,rgba(0,212,255,.07),transparent),radial-gradient(ellipse 700px 400px at 10% 110%,rgba(168,85,247,.06),transparent)}
+a{color:var(--accent)}
+::selection{background:rgba(0,212,255,.3)}
+code,.mono{font-family:Consolas,'Courier New',monospace}
+#progressBar{position:fixed;top:0;left:0;height:4px;width:0;z-index:1300;background:linear-gradient(90deg,var(--accent),var(--purple));box-shadow:0 0 10px rgba(0,212,255,.8);transition:width .1s linear}
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1200;background:rgba(10,14,26,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:0 12px;height:58px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;white-space:nowrap;color:#fff;flex-shrink:0}
+.lg-badge{background:linear-gradient(135deg,var(--accent),var(--purple));color:#04121c;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:800}
+#navScroll{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px;-webkit-overflow-scrolling:touch}
+#navScroll::-webkit-scrollbar{display:none}
+.nav-link{background:transparent;border:1px solid transparent;color:var(--muted);font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit;flex-shrink:0}
+.nav-link:hover{color:#fff;border-color:var(--border);background:var(--card)}
+.nav-link.active{color:#04121c;background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px rgba(0,212,255,.45)}
+#creditsBtn{background:transparent;border:1px solid var(--purple);color:var(--purple);font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit;flex-shrink:0}
+#creditsBtn:hover,#creditsBtn.active{background:var(--purple);color:#fff;box-shadow:0 0 14px rgba(168,85,247,.5)}
+main{padding-top:76px;min-height:100vh}
+.section{display:none;max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.section.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sec-head{margin:10px 0 24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.sec-chip{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:2px;color:var(--accent);border:1px solid rgba(0,212,255,.4);background:rgba(0,212,255,.08);padding:5px 13px;border-radius:20px;text-transform:uppercase;margin-bottom:12px}
+.sec-head h2{font-size:clamp(24px,4vw,36px);color:#fff;line-height:1.25}
+.sec-head p.sub{color:var(--muted);margin-top:8px;font-size:15px;max-width:920px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px}
+.card h3{color:#fff;font-size:19px;margin-bottom:12px}
+.card h4{color:var(--accent);font-size:16px;margin:16px 0 8px}
+.card p{margin-bottom:10px;font-size:14.5px}
+.card .mut{color:var(--muted);font-size:13.5px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+.mini-card{background:#0b1322;border:1px solid var(--border);border-radius:10px;padding:15px}
+.mini-card h5{color:var(--accent);font-size:14.5px;margin-bottom:6px}
+.mini-card p{font-size:13.5px;color:var(--muted);margin:0}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;margin:2px}
+.b-cyan{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.4)}
+.b-green{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.b-amber{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.4)}
+.b-red{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.4)}
+.b-purple{background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.4)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0b1322;border:1px solid var(--border);color:var(--muted);font-size:12.5px;padding:6px 12px;border-radius:20px;margin:3px;word-break:break-all}
+.chip a{word-break:break-all}
+.co{border-radius:10px;padding:13px 15px;margin:14px 0;border:1px solid;border-left-width:4px;font-size:14px}
+.co .co-t{font-weight:800;font-size:12px;letter-spacing:2px;display:block;margin-bottom:6px}
+.co-info{background:rgba(0,212,255,.07);border-color:rgba(0,212,255,.45);border-left-color:var(--accent)}
+.co-info .co-t{color:var(--accent)}
+.co-example{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.45);border-left-color:var(--green)}
+.co-example .co-t{color:var(--green)}
+.co-warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.45);border-left-color:var(--amber)}
+.co-warn .co-t{color:var(--amber)}
+.co-error{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.45);border-left-color:var(--red)}
+.co-error .co-t{color:var(--red)}
+.codebox{background:var(--dark);border:1px solid var(--border);border-radius:10px;margin:13px 0;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:6px 13px;background:#0b1424;border-bottom:1px solid var(--border)}
+.codebar .lang{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.copybtn{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 11px;border-radius:6px;cursor:pointer;font-family:inherit}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.codebox pre{padding:14px 15px;overflow-x:auto;font-size:12.8px;line-height:1.6;color:#c9e4ff}
+@media(max-width:600px){.codebox pre{font-size:11.5px}}
+code.ic{background:#0b1424;border:1px solid var(--border);color:var(--accent);padding:1px 6px;border-radius:6px;font-size:.87em;word-break:break-word}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:13px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:480px}
+th{background:#122036;color:#fff;text-align:left;padding:10px 13px;font-size:12.5px;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:9px 13px;border-bottom:1px solid #15263f;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:rgba(15,23,42,.5)}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+.steps{counter-reset:st;list-style:none;margin:12px 0}
+.steps li{counter-increment:st;position:relative;padding:13px 13px 13px 56px;margin-bottom:9px;background:#0b1322;border:1px solid var(--border);border-radius:10px;font-size:14px}
+.steps li::before{content:counter(st);position:absolute;left:13px;top:13px;width:29px;height:29px;background:linear-gradient(135deg,var(--accent),var(--purple));color:#04121c;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px}
+ul.dot{margin:8px 0 10px 20px}
+ul.dot li{margin-bottom:7px;font-size:14px}
+.quote{border-left:4px solid var(--accent);background:linear-gradient(90deg,rgba(0,212,255,.09),transparent);padding:18px 22px;border-radius:0 12px 12px 0;margin:20px 0;font-size:clamp(15px,2.3vw,20px);font-style:italic;color:#eaf7ff}
+.quote .q-src{display:block;font-size:12.5px;font-style:normal;color:var(--muted);margin-top:8px}
+.svg-frame{border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 10px 45px rgba(0,212,255,.12),0 4px 18px rgba(0,0,0,.5);background:var(--dark)}
+.svg-slot svg{display:block;width:100%;height:auto}
+.home-badge{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:3px;color:var(--accent);border:1px solid rgba(0,212,255,.4);background:rgba(0,212,255,.08);padding:7px 15px;border-radius:24px;text-transform:uppercase;margin:14px 0 16px}
+.home-title{font-size:clamp(28px,5vw,52px);font-weight:800;color:#fff;line-height:1.15;margin:8px 0 12px}
+.home-title .grad{background:linear-gradient(90deg,var(--accent),var(--purple));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.home-sub{font-size:clamp(14px,2vw,18px);color:var(--muted);max-width:940px;margin-bottom:16px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}
+@media(max-width:880px){.metric-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.metric-grid{grid-template-columns:1fr}}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 17px}
+.metric .m-val{font-size:clamp(18px,2.4vw,25px);font-weight:800;color:var(--accent);font-family:Consolas,monospace}
+.metric .m-lab{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.dt-row{display:flex;gap:13px;flex-wrap:wrap;margin:16px 0}
+.dt-pill{background:#0b1322;border:1px solid var(--border);border-radius:10px;padding:11px 19px;font-weight:700;font-size:14.5px}
+.dt-pill span{color:var(--accent);font-family:Consolas,monospace}
+.tabs-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.tab-btn{background:#0b1322;border:1px solid var(--border);color:var(--muted);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;font-family:inherit;transition:.2s}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{background:rgba(0,212,255,.14);color:var(--accent);border-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn .3s ease}
+.acc{border:1px solid var(--border);border-radius:10px;margin-bottom:11px;overflow:hidden;background:#0b1322}
+.acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;border:none;color:#fff;font-size:14.5px;font-weight:700;text-align:left;padding:14px 16px;cursor:pointer;font-family:inherit}
+.acc-ico{color:var(--accent);font-size:18px;transition:transform .3s;flex-shrink:0}
+.acc.open .acc-ico{transform:rotate(45deg)}
+.acc-panel{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.acc-body{padding:2px 16px 16px;font-size:14px}
+#glossSearch{width:100%;background:#0b1322;border:1px solid var(--border);color:#fff;padding:12px 16px;border-radius:10px;font-size:14.5px;margin-bottom:16px;font-family:inherit;outline:none}
+#glossSearch:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.15)}
+.gloss-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media(max-width:740px){.gloss-grid{grid-template-columns:1fr}}
+.gloss-item{background:#0b1322;border:1px solid var(--border);border-radius:10px;padding:13px 15px}
+.gloss-item b{color:var(--accent);display:block;margin-bottom:4px;font-size:14.5px}
+.gloss-item p{font-size:13px;color:var(--muted);margin:0}
+.hidden{display:none!important}
+.chk-item{display:flex;gap:11px;align-items:flex-start;background:#0b1322;border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;transition:.2s;font-size:14px}
+.chk-item:hover{border-color:var(--accent)}
+.chk-item input{width:18px;height:18px;accent-color:var(--accent);margin-top:3px;flex-shrink:0;cursor:pointer}
+.chk-item.done{opacity:.5}
+.chk-item.done span{text-decoration:line-through}
+.chk-progress{height:12px;background:#0b1322;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:9px 0 14px}
+.chk-progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s}
+.flow{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:15px 0}
+.flow-node{background:#0b1322;border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:13px;font-weight:700;color:#fff;text-align:center;flex:1;min-width:120px}
+.flow-node small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:3px}
+.flow-arrow{color:var(--accent);font-size:21px;font-weight:800}
+@media(max-width:640px){.flow{flex-direction:column}.flow-arrow{transform:rotate(90deg)}}
+#backToTop{position:fixed;right:18px;bottom:22px;width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--purple));color:#04121c;border:none;font-size:21px;font-weight:800;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:1100;box-shadow:0 6px 20px rgba(0,212,255,.4)}
+#backToTop.show{opacity:1;pointer-events:auto}
+footer{border-top:1px solid var(--border);background:#080c16;padding:32px 16px;text-align:center;margin-top:26px}
+footer p{font-size:13.5px;color:var(--muted);margin:5px 0}
+footer .fi{color:var(--accent);font-style:italic;margin-top:11px;font-size:14.5px}
+.credit-card{text-align:center}
+.credit-card h2{font-size:clamp(23px,4vw,34px);color:#fff;margin:18px 0 6px}
+.credit-author{font-size:19px;color:var(--accent);font-weight:800;margin:8px 0 14px}
+.caret{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}html{scroll-behavior:auto}}
+@media(max-width:640px){.section{padding:14px 11px 46px}.card{padding:15px}.logo span.lg-txt{display:none}}
+</style>
+</head>
+<body>
+<div id="progressBar"></div>
+<header id="navbar">
+<div class="nav-inner">
+<div class="logo"><span class="lg-badge">⚡ 3.7</span><span class="lg-txt">Gemini Flash API</span></div>
+<nav id="navScroll" aria-label="Navegación principal">
+<button type="button" class="nav-link active" data-target="sec-inicio">🏠 Inicio</button>
+<button type="button" class="nav-link" data-target="sec-fundamentos">📘 Fundamentos</button>
+<button type="button" class="nav-link" data-target="sec-preparacion">🛠️ Preparación</button>
+<button type="button" class="nav-link" data-target="sec-interactions">🔌 Interactions API</button>
+<button type="button" class="nav-link" data-target="sec-config">⚙️ Configuración</button>
+<button type="button" class="nav-link" data-target="sec-conversacion">💬 Conversación</button>
+<button type="button" class="nav-link" data-target="sec-multimodal">🎛️ Multimodalidad</button>
+<button type="button" class="nav-link" data-target="sec-json">🧩 Structured Output</button>
+<button type="button" class="nav-link" data-target="sec-functions">🔧 Function Calling</button>
+<button type="button" class="nav-link" data-target="sec-tools">🧰 Tools</button>
+<button type="button" class="nav-link" data-target="sec-thinking">🧠 Thinking y Caché</button>
+<button type="button" class="nav-link" data-target="sec-avanzado">🚀 Avanzado</button>
+<button type="button" class="nav-link" data-target="sec-produccion">🛡️ Producción</button>
+<button type="button" class="nav-link" data-target="sec-ejemplos">💼 Ejemplos y Agentes</button>
+<button type="button" class="nav-link" data-target="sec-arquitectura">📐 Optimización</button>
+<button type="button" class="nav-link" data-target="sec-troubleshooting">🚨 Troubleshooting</button>
+<button type="button" class="nav-link" data-target="sec-checklist">✅ Checklist</button>
+<button type="button" class="nav-link" data-target="sec-glosario">📖 Glosario</button>
+<button type="button" class="nav-link" data-target="sec-referencias">🔗 Referencias</button>
+</nav>
+<button type="button" id="creditsBtn" data-target="sec-creditos">👨‍💻 CRÉDITOS</button>
+</div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section id="sec-inicio" class="section active">
+<div class="svg-frame"><div class="svg-slot" id="homeSvgSlot"></div></div>
+<div style="text-align:center;margin-top:24px">
+<span class="home-badge">📡 Tutorial técnico interactivo · Gemini API · Python</span>
+<h1 class="home-title">Cómo usar la API de <span class="grad">Gemini 3.7 Flash</span> con Python</h1>
+<p class="home-sub">Guía completa basada en documentación oficial: Interactions API, SDK <code class="ic">google-genai</code>, multimodalidad, structured outputs, function calling, thinking, herramientas integradas, agentes y producción. <b style="color:#fff">by Rubén Sbarsky</b></p>
+</div>
+<div class="quote">"Si no puedes explicarlo de forma sencilla, es que no lo entiendes lo suficientemente bien."
+<span class="q-src">— Cita destacada del tutorial</span></div>
+<div class="card">
+<h3>📄 Nota sobre esta documentación</h3>
+<p>Este tutorial se ha elaborado utilizando <b>exclusivamente documentación oficial de Google AI for Developers</b> (<code class="ic">ai.google.dev</code>), disponible en la fecha de elaboración: <b>29 de agosto de 2026</b>. Las APIs, modelos, capacidades, límites y SDKs de Gemini cambian con frecuencia; antes de llevar código de este tutorial a producción, verifica siempre las páginas oficiales enlazadas en cada capítulo y en la sección de Referencias.</p>
+<p>Cuando una característica no pudo verificarse en la documentación oficial consultada, este tutorial lo indica explícitamente en lugar de inventar información.</p>
+<h4>Fuentes principales consultadas</h4>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs?hl=es-419" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash" target="_blank" rel="noopener">models/gemini-3.7-flash</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/latest-model" target="_blank" rel="noopener">latest-model</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/get-started" target="_blank" rel="noopener">get-started</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">thinking</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/function-calling" target="_blank" rel="noopener">function-calling</a></span>
+<span class="chip">🔗 <a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank" rel="noopener">api-key</a></span>
+</div>
+<div class="metric-grid">
+<div class="metric"><div class="m-val">48</div><div class="m-lab">Capítulos del tutorial</div></div>
+<div class="metric"><div class="m-val">1.048.576</div><div class="m-lab">Tokens de entrada (contexto)</div></div>
+<div class="metric"><div class="m-val">65.536</div><div class="m-lab">Tokens de salida</div></div>
+<div class="metric"><div class="m-val">≥ 2.3.0</div><div class="m-lab">SDK google-genai para Interactions API</div></div>
+<div class="metric"><div class="m-val">$0,75 / $3,75</div><div class="m-lab">Precio introductorio por 1M tokens (in/out)</div></div>
+<div class="metric"><div class="m-val">GA · Jun 2026</div><div class="m-lab">Interactions API con disponibilidad general</div></div>
+</div>
+<div class="dt-row" style="justify-content:center">
+<div class="dt-pill">📅 Fecha: <span>29/08/2026</span></div>
+<div class="dt-pill">🕒 Hora: <span>03:59:18</span></div>
+</div>
+</section>
+
+<!-- ============ FUNDAMENTOS (1-4) ============ -->
+<section id="sec-fundamentos" class="section">
+<div class="sec-head"><span class="sec-chip">📘 Capítulos 1 – 4</span><h2>Fundamentos</h2><p class="sub">Qué es Gemini 3.7 Flash, qué es la Gemini API, la ficha técnica completa y cómo funciona una llamada a la API.</p></div>
+
+<div class="card">
+<h3>1️⃣ ¿Qué es Gemini 3.7 Flash?</h3>
+<p>Gemini es la familia de modelos de IA multimodal de <b>Google DeepMind</b>, accesible a través de la Gemini API. Dentro de esa familia, Gemini 3.7 Flash es, según la documentación oficial, <em>la siguiente iteración de la serie Gemini 3: un modelo de razonamiento altamente capaz, nativamente multimodal</em>.</p>
+<p>Según la página de "novedades" oficial, <em>Gemini 3.7 Flash (<code class="ic">gemini-3.7-flash</code>) está disponible con carácter general (GA) y listo para uso en producción, siendo el modelo Flash más inteligente de Google hasta la fecha para tareas de programación y agentes</em>.</p>
+<p>"Flash" identifica, dentro de la nomenclatura de Google, a la línea de modelos <b>optimizada para velocidad y coste</b> frente a la línea "Pro". Gemini 3.7 Flash está pensado, de acuerdo con la documentación, para:</p>
+<div class="grid g2">
+<div class="mini-card"><h5>💻 Generación de código y tareas agénticas</h5><p>Con mejoras sustanciales en benchmarks reales de ingeniería de software y de agentes.</p></div>
+<div class="mini-card"><h5>🌐 Desarrollo web y mayor fidelidad de diseño</h5><p>Genera código de aplicaciones de escritorio y web de mayor fidelidad a partir de mockups de diseño, con fuertes mejoras en la adherencia al diseño y en la auditoría de código existente frente a esos mockups.</p></div>
+</div>
+<h4>Entradas y salidas</h4>
+<p>Según la ficha oficial del modelo, Gemini 3.7 Flash admite como <b>entradas</b>: <span class="badge b-cyan">Texto</span><span class="badge b-cyan">Imagen</span><span class="badge b-cyan">Vídeo</span><span class="badge b-cyan">Audio</span><span class="badge b-cyan">PDF</span>, y como <b>salida</b>: <span class="badge b-green">Texto</span>. Es decir, es un modelo <b>multimodal en la entrada</b>, pero <b>no genera imágenes, audio ni vídeo por sí mismo</b> (para eso existen modelos específicos como Nano Banana o Gemini 3.1 Flash Image, mencionados más adelante).</p>
+<h4>Capacidades multimodales y límites documentados</h4>
+<p>La ficha técnica oficial reporta: <b>Límite de tokens de entrada: 1.048.576. Límite de tokens de salida: 65.536</b>. Estos límites se detallan en la ficha técnica completa (capítulo 3).</p>
+</div>
+
+<div class="card">
+<h3>2️⃣ ¿Qué es la Gemini API?</h3>
+<p>La Gemini API es la interfaz que Google ofrece a desarrolladores para acceder a los modelos Gemini (texto, multimodal, generación de imagen, voz, agentes, etc.) mediante <b>SDKs oficiales</b> (Python, JavaScript, Java) o directamente por <b>REST</b>, usando el endpoint base <code class="ic">https://generativelanguage.googleapis.com</code>.</p>
+<p>Históricamente el punto de entrada principal era el método <code class="ic">generateContent</code>. Sin embargo, según la documentación vigente, hoy existen dos interfaces:</p>
+<div class="grid g2">
+<div class="mini-card"><h5>generateContent <span class="badge b-amber">heredada · soportada</span></h5><p>El método original de la Gemini API, basado en el objeto <code class="ic">Content</code>/<code class="ic">Part</code>. Sigue totalmente soportada.</p></div>
+<div class="mini-card"><h5>Interactions API <span class="badge b-green">recomendada</span></h5><p>La mejor forma de construir con modelos y agentes Gemini. Desde junio de 2026 tiene disponibilidad general (GA) y es recomendada para todos los proyectos nuevos.</p></div>
+</div>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Este tutorial usa la <b>Interactions API</b> como vía principal (tal y como indica la documentación actual), y menciona <code class="ic">generateContent</code> solo cuando es relevante para explicar migraciones o diferencias.</div>
+</div>
+
+<div class="card">
+<h3>3️⃣ Ficha técnica de Gemini 3.7 Flash</h3>
+<p class="mut">Todos los datos de esta tabla provienen de la ficha oficial del modelo (<code class="ic">gemini-api/docs/models/gemini-3.7-flash</code>) y de la página "What's new in Gemini 3.7 Flash".</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Característica</th><th>Información</th></tr></thead>
+<tbody>
+<tr><td>Modelo</td><td>Gemini 3.7 Flash</td></tr>
+<tr><td>Identificador</td><td><code class="ic">gemini-3.7-flash</code></td></tr>
+<tr><td>Entrada de texto</td><td><span class="ok">✔ Soportada</span></td></tr>
+<tr><td>Entrada de imagen</td><td><span class="ok">✔ Soportada</span></td></tr>
+<tr><td>Entrada de vídeo</td><td><span class="ok">✔ Soportada</span></td></tr>
+<tr><td>Entrada de audio</td><td><span class="ok">✔ Soportada</span></td></tr>
+<tr><td>Entrada PDF</td><td><span class="ok">✔ Soportada</span></td></tr>
+<tr><td>Salida</td><td>Texto</td></tr>
+<tr><td>Contexto (tokens de entrada)</td><td><b>1.048.576</b></td></tr>
+<tr><td>Output tokens</td><td><b>65.536</b></td></tr>
+<tr><td>Thinking</td><td>Soportado (<code class="ic">low</code>, <code class="ic">medium</code>, <code class="ic">high</code>). <b>minimal no está soportado y devuelve un error</b></td></tr>
+<tr><td>Structured outputs</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Function calling</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Code execution</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Search grounding</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Grounding con Google Maps</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>URL context</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>File search</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Caching</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Computer use</td><td>Soportado <span class="badge b-amber">Preview</span></td></tr>
+<tr><td>Batch API</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Flex inference</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Priority inference</td><td><span class="ok">✔ Soportado</span></td></tr>
+<tr><td>Audio generation</td><td><span class="no">✘ No soportado</span></td></tr>
+<tr><td>Image generation</td><td><span class="no">✘ No soportado</span></td></tr>
+<tr><td>Live API</td><td><span class="no">✘ No soportado</span></td></tr>
+<tr><td>Versión estable</td><td><code class="ic">gemini-3.7-flash</code></td></tr>
+<tr><td>Última actualización de la ficha</td><td>Agosto de 2026</td></tr>
+<tr><td>Thinking level por defecto</td><td><code class="ic">medium</code></td></tr>
+</tbody></table></div>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span><b>Nota importante:</b> la ficha oficial NO especifica cifras concretas de rate limits (peticiones por minuto, tokens por minuto) para <code class="ic">gemini-3.7-flash</code>; esos datos varían por nivel de cuenta (free/paid) y se consultan en la página oficial de <a href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank" rel="noopener">Rate limits</a>, no reproducida aquí porque no fue parte del contenido verificado en esta sesión.</div>
+<h4>💰 Precios</h4>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Según la página de novedades del modelo: Gemini 3.7 Flash está disponible durante el resto del año a un <b>precio introductorio de 0,75 $/1M de tokens de entrada y 3,75 $/1M de tokens de salida</b> (mismo precio aplicado también a 3.6 Flash). El precio introductorio <b>expira el 31 de diciembre de 2026</b>; a partir de esa fecha se aplicarán <b>1,50 $/1M de tokens de entrada y 7,50 $/1M de tokens de salida</b>.</div>
+</div>
+
+<div class="card">
+<h3>4️⃣ Cómo funciona una llamada a la API</h3>
+<p>Con la Interactions API, el flujo conceptual es:</p>
+<div class="flow">
+<div class="flow-node">🐍 Tu app Python<small>construye la petición</small></div><span class="flow-arrow">→</span>
+<div class="flow-node">📤 SDK<small>client.interactions.create(...)</small></div><span class="flow-arrow">→</span>
+<div class="flow-node">⚡ Servidor Gemini<small>crea el recurso Interaction</small></div><span class="flow-arrow">→</span>
+<div class="flow-node">🧩 Steps<small>thought · function_call · model_output</small></div><span class="flow-arrow">→</span>
+<div class="flow-node">📥 Resultado<small>interaction.output_text</small></div>
+</div>
+<ol class="steps">
+<li>Tu aplicación Python construye una petición con un <code class="ic">model</code> (o un <code class="ic">agent</code>), un <code class="ic">input</code> (texto y/o contenido multimodal) y, opcionalmente, <code class="ic">tools</code>, <code class="ic">system_instruction</code> y <code class="ic">generation_config</code>.</li>
+<li>El SDK envía la petición a <code class="ic">client.interactions.create(...)</code>.</li>
+<li>El servidor crea un recurso <code class="ic">Interaction</code>: <em>un recurso central que representa un turno completo en una conversación o tarea. Actúa como un registro de sesión, con todo el historial de la interacción como una secuencia cronológica de "execution steps" (pasos de ejecución)</em>.</li>
+<li>Esos pasos incluyen pensamientos del modelo (<code class="ic">thought</code>), llamadas a herramientas del lado servidor o del cliente (<code class="ic">function_call</code>/<code class="ic">function_result</code>) y la salida final (<code class="ic">model_output</code>).</li>
+<li>Tu código Python lee <code class="ic">interaction.output_text</code> (o recorre <code class="ic">interaction.steps</code>) para obtener el resultado.</li>
+</ol>
+</div>
+</section>
+
+<!-- ============ PREPARACION (5-9) ============ -->
+<section id="sec-preparacion" class="section">
+<div class="sec-head"><span class="sec-chip">🛠️ Capítulos 5 – 9</span><h2>Preparación del entorno</h2><p class="sub">Requisitos previos, creación de la API Key, Python desde cero, el SDK oficial y tu primera petición.</p></div>
+
+<div class="card">
+<h3>5️⃣ Requisitos previos</h3>
+<ul class="dot">
+<li>Una cuenta de Google.</li>
+<li>Acceso a internet para llamar a la API (no hay ejecución local del modelo).</li>
+<li>Un intérprete de Python instalado en tu máquina (capítulo 7).</li>
+<li>Una API key de Gemini (capítulo 6).</li>
+<li>Conocimientos básicos de la terminal/consola de tu sistema operativo.</li>
+</ul>
+<div class="co co-example"><span class="co-t">✅ EJEMPLO / DATO</span>No necesitas tarjeta de crédito para empezar: <em>Google AI Studio crea automáticamente un proyecto y una API key para usuarios nuevos</em>. La facturación (nivel de pago) es opcional y solo se explica en el capítulo 39.</div>
+</div>
+
+<div class="card">
+<h3>6️⃣ Crear una API Key</h3>
+<p>Según la documentación oficial: <em>Google AI Studio automáticamente crea un proyecto y una API key para usuarios nuevos. Puedes copiarla desde la página de API keys. Si necesitas una nueva clave, haz clic en "Create API key" en AI Studio</em>.</p>
+<ol class="steps">
+<li>Ve a la <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">página de API keys de Google AI Studio</a>.</li>
+<li>Copia la clave generada automáticamente, o crea una nueva con <b>Create API key</b>.</li>
+<li>Configura la clave como variable de entorno (recomendado por la documentación):</li>
+</ol>
+<div class="codebox" data-lang="bash"><pre>export GEMINI_API_KEY="TU_API_KEY"</pre></div>
+<h4>🔑 Tipos de clave: Standard vs. Authorization (auth keys)</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><b>Standard API keys</b></td><td>Asocian las peticiones a un proyecto de Google Cloud para facturación y cuota. Las claves estándar <b>no identifican al llamante</b>, lo que limita la granularidad de permisos y control de acceso que pueden soportar.</td></tr>
+<tr><td><b>Authorization (auth) keys</b></td><td>Vinculadas directamente a una <b>cuenta de servicio de Google Cloud</b>. Al usar una clave de autorización, las peticiones se procesan bajo la identidad de esa cuenta de servicio vinculada, permitiendo <b>control de acceso granular</b>. Las claves de autorización están restringidas por defecto a la Generative Language API (Gemini API) y ofrecen aplicación rápida ante claves filtradas.</td></tr>
+</tbody></table></div>
+<h4>Puntos clave de la transición</h4>
+<ul class="dot">
+<li><em>Todas las claves nuevas creadas en Google AI Studio se crean automáticamente como claves de autorización (auth keys).</em></li>
+<li><em>La Gemini API rechaza peticiones de claves estándar sin restricciones. Las claves estándar con restricciones explícitas siguen funcionando.</em></li>
+<li><em>A partir de <b>septiembre de 2026</b> la Gemini API rechazará peticiones de claves Standard. Debes migrar a claves de autorización antes de esa fecha.</em></li>
+</ul>
+<div class="co co-error"><span class="co-t">⛔ QUÉ NO HACER CON UNA API KEY</span>
+<ul class="dot" style="margin-bottom:0">
+<li><b>Nunca subas claves API a sistemas de control de versiones como Git.</b></li>
+<li><b>Nunca expongas claves en el lado cliente en producción:</b> no las codifiques directamente en apps web o móviles, ya que pueden ser extraídas por los usuarios. Para asegurar apps del lado cliente, usa un <b>servidor proxy backend</b> que haga las llamadas reales a la API.</li>
+</ul></div>
+<h4>Cómo usarla desde Python</h4>
+<p><b>Opción 1 (recomendada): variable de entorno.</b> Si defines <code class="ic">GEMINI_API_KEY</code> (o <code class="ic">GOOGLE_API_KEY</code>), el SDK la detecta automáticamente y no necesitas pasarla en el código:</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()  # lee GEMINI_API_KEY del entorno automáticamente</pre></div>
+<p><b>Opción 2:</b> pasarla explícitamente en el código (solo si no puedes usar variables de entorno):</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client(api_key="TU_API_KEY")
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Explain how AI works in a few words"
+)
+print(interaction.output_text)</pre></div>
+</div>
+
+<div class="card">
+<h3>7️⃣ Preparar Python desde cero</h3>
+<h4>7.1 · Instalar Python</h4>
+<p>Descarga Python desde <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> o desde el gestor de paquetes de tu sistema operativo. La documentación oficial de la Gemini API no especifica una versión mínima concreta de Python en las páginas consultadas en este tutorial; usa una versión de Python 3 moderna y con soporte activo.</p>
+<h4>7.2 · Comprobar la instalación</h4>
+<div class="codebox" data-lang="bash"><pre>python --version</pre></div>
+<p>o, según el sistema:</p>
+<div class="codebox" data-lang="bash"><pre>python3 --version</pre></div>
+<h4>7.3 · Crear un directorio de trabajo</h4>
+<div class="codebox" data-lang="bash"><pre>mkdir gemini-3-7-flash-tutorial
+cd gemini-3-7-flash-tutorial</pre></div>
+<h4>7.4 · Crear un entorno virtual</h4>
+<div class="codebox" data-lang="bash"><pre>python -m venv .venv</pre></div>
+<h4>7.5 · Activar el entorno virtual</h4>
+<p>Linux / macOS (bash/zsh):</p>
+<div class="codebox" data-lang="bash"><pre>source .venv/bin/activate</pre></div>
+<p>Windows (cmd):</p>
+<div class="codebox" data-lang="bat"><pre>.venv\Scripts\activate.bat</pre></div>
+<p>Windows (PowerShell):</p>
+<div class="codebox" data-lang="powershell"><pre>.venv\Scripts\Activate.ps1</pre></div>
+<h4>7.6 · Instalar el SDK oficial</h4>
+<p>Ver capítulo 8.</p>
+<h4>7.7 · Comprobar la instalación del SDK</h4>
+<div class="codebox" data-lang="bash"><pre>python -c "import google.genai; print('SDK instalado correctamente')"</pre></div>
+<h4>7.8 · Configurar la API key</h4>
+<div class="codebox" data-lang="bash"><pre>export GEMINI_API_KEY="TU_API_KEY"</pre></div>
+<p>(en Windows, configúrala como variable de entorno de usuario; ver capítulo 6).</p>
+<h4>7.9 · Ejecutar el primer programa</h4>
+<p>Ver capítulo 9.</p>
+</div>
+
+<div class="card">
+<h3>8️⃣ Instalar el SDK oficial de Python</h3>
+<p>El SDK oficial y actual para Python es el paquete <code class="ic">google-genai</code>.</p>
+<div class="codebox" data-lang="bash"><pre>pip install -U google-genai</pre></div>
+<p>Este comando aparece literalmente en la documentación oficial de "Getting started".</p>
+<div class="co co-warn"><span class="co-t">⚠️ VERSIÓN MÍNIMA PARA INTERACTIONS API</span>La documentación de la Interactions API especifica una versión mínima concreta: <em>Puedes usar la última versión de los SDKs de Google GenAI para acceder a la Interactions API. En Python, esto es el paquete <code class="ic">google-genai</code> desde la <b>versión 2.3.0</b> en adelante. En JavaScript, es el paquete <code class="ic">@google/genai</code> desde la versión 2.3.0 en adelante.</em></div>
+<p>Si ya tenías el SDK instalado, actualízalo:</p>
+<div class="codebox" data-lang="bash"><pre>pip install -U google-genai</pre></div>
+<h4>Importación y creación del cliente</h4>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()</pre></div>
+<p>El cliente autentica automáticamente leyendo <code class="ic">GEMINI_API_KEY</code> (o <code class="ic">GOOGLE_API_KEY</code>) del entorno, tal como se explicó en el capítulo 6.</p>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>No se debe usar bibliotecas de terceros (por ejemplo wrappers no oficiales) para realizar las llamadas principales a la API: el SDK oficial es <code class="ic">google-genai</code> (Python) / <code class="ic">@google/genai</code> (JavaScript).</div>
+</div>
+
+<div class="card">
+<h3>9️⃣ Primera aplicación y primera petición</h3>
+<p>Con el entorno virtual activado y el SDK instalado, crea un archivo <code class="ic">main.py</code>:</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Explain how AI works in a few words"
+)
+print(interaction.output_text)</pre></div>
+<p>Este ejemplo reproduce literalmente el snippet oficial de "Getting started". Ejecuta:</p>
+<div class="codebox" data-lang="bash"><pre>python main.py</pre></div>
+<div class="co co-example"><span class="co-t">✅ RESULTADO ESPERADO</span>El programa imprime un texto explicando brevemente cómo funciona la IA. La salida exacta puede variar según la respuesta generada, ya que Gemini es un modelo generativo y no determinista salvo que se use un <code class="ic">thinking_level</code>/configuración específica que fuerce una salida estructurada (ver capítulo 24).</div>
+</div>
+</section>
+
+<!-- ============ INTERACTIONS (10-12) ============ -->
+<section id="sec-interactions" class="section">
+<div class="sec-head"><span class="sec-chip">🔌 Capítulos 10 – 12</span><h2>Interactions API a fondo</h2><p class="sub">Comprender la respuesta (Interaction), comparación con generateContent y cómo funcionan los prompts.</p></div>
+
+<div class="card">
+<h3>🔟 Comprender la respuesta (Interaction)</h3>
+<p>Cuando llamas a <code class="ic">interactions.create</code> por REST, la API devuelve el recurso <code class="ic">Interaction</code> completo. Un ejemplo oficial de respuesta:</p>
+<div class="codebox" data-lang="json"><pre>{
+   "id": "v1_ChdpQUFvYXI...",
+   "status": "completed",
+   "usage": {
+     "total_tokens": 197,
+     "total_input_tokens": 8,
+     "total_output_tokens": 12
+   },
+   "created": "2026-06-09T12:01:25Z",
+   "steps": [
+     {
+       "type": "thought",
+       "signature": "EvEFCu4FAQw..."
+     },
+     {
+       "type": "model_output",
+       "content": [
+         {
+           "type": "text",
+           "text": "AI learns patterns from data, then uses those patterns to make predictions or decisions on new data."
+         }
+       ]
+     }
+   ],
+   "object": "interaction",
+   "model": "gemini-3.7-flash"
+ }</pre></div>
+<p>Este ejemplo es el que muestra la documentación oficial en la sección "Get an API key / make your first call". <b>Campos clave:</b></p>
+<div class="grid g2">
+<div class="mini-card"><h5>id</h5><p>Identificador de la interacción; se usa para encadenar turnos con <code class="ic">previous_interaction_id</code> (capítulo 16).</p></div>
+<div class="mini-card"><h5>status</h5><p><code class="ic">completed</code>, <code class="ic">in_progress</code>, <code class="ic">requires_action</code> (cuando el modelo pide ejecutar una función) o <code class="ic">failed</code>.</p></div>
+<div class="mini-card"><h5>usage</h5><p>Contadores de tokens de entrada, salida y (cuando aplica) de pensamiento.</p></div>
+<div class="mini-card"><h5>steps</h5><p>La secuencia cronológica de pasos: <code class="ic">thought</code>, <code class="ic">function_call</code>, <code class="ic">function_result</code>, pasos de herramientas integradas (<code class="ic">google_search_call</code>/<code class="ic">google_search_result</code>, etc.) y <code class="ic">model_output</code>.</p></div>
+</div>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Según la documentación: <em>cuando se usa REST, la API devuelve el recurso Interaction completo con metadatos, estadísticas de uso e historial paso a paso del turno. Aunque los SDKs exponen la respuesta completa, también ofrecen propiedades de conveniencia como <code class="ic">interaction.output_text</code> e <code class="ic">interaction.output_image</code> para acceder directamente a las salidas finales</em>.</div>
+</div>
+
+<div class="card">
+<h3>1️⃣1️⃣ Interactions API vs generateContent</h3>
+<p>Ambas siguen soportadas, pero la documentación es explícita sobre cuál es la recomendada actualmente: <em>La Interactions API es la mejor forma de construir con modelos y agentes Gemini. Desde junio de 2026 tiene disponibilidad general (GA) y es recomendada para todos los proyectos nuevos. Aunque ahora se considera heredada, la API original generateContent sigue totalmente soportada</em>.</p>
+<h4>✅ Por qué usar la Interactions API</h4>
+<ul class="dot">
+<li><b>Interfaz universal para todas las aplicaciones:</b> diseñada como interfaz estándar para todo caso de uso, incluyendo generación de texto de un solo turno, comprensión multimodal, salidas estructuradas, orquestación de herramientas y flujos de trabajo agénticos.</li>
+<li><b>Una única API para modelos y agentes:</b> un único endpoint y patrón para llamar tanto a modelos Gemini estándar como a agentes especializados (como Deep Research o agentes gestionados personalizados).</li>
+<li><b>Nuevas capacidades de fábrica:</b> gestión de estado de conversación opcional del lado servidor mediante <code class="ic">previous_interaction_id</code>, pasos de ejecución observables para depuración y renderizado de UI, y ejecución en segundo plano para tareas de larga duración usando <code class="ic">background=true</code>.</li>
+<li><b>Menor coste con mayor tasa de aciertos de caché:</b> en conversaciones multi-turno, la gestión de estado opcional del lado servidor permite un cacheo de contexto más eficiente entre turnos, reduciendo el coste en tokens.</li>
+<li><b>Donde se lanzan las nuevas funciones:</b> en adelante, todos los modelos nuevos, capacidades multimodales, herramientas y funciones agénticas se lanzarán primero en la Interactions API.</li>
+</ul>
+<h4>⚠️ Limitaciones actuales de la Interactions API</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Función pendiente</th><th>Detalle</th></tr></thead>
+<tbody>
+<tr><td><b>Video metadata</b></td><td>El campo <code class="ic">video_metadata</code>, usado para fijar intervalos de recorte y frame rates personalizados para comprensión de vídeo.</td></tr>
+<tr><td><b>Batch API</b></td><td>No disponible todavía en la Interactions API.</td></tr>
+<tr><td><b>Function calling automática</b></td><td>(solo Python).</td></tr>
+<tr><td><b>Caching explícito</b></td><td>Nótese que el caching <b>implícito</b> del lado servidor sí está disponible en la Interactions API vía <code class="ic">previous_interaction_id</code>.</td></tr>
+<tr><td><b>Safety settings</b></td><td>La configuración de seguridad personalizada no está soportada en la Interactions API.</td></tr>
+</tbody></table></div>
+<p>También hay una limitación de compatibilidad entre modelos: <em>Remote MCP: Gemini 3 no soporta MCP remoto de forma nativa en generateContent en la fecha de esta documentación... [en Interactions] al mezclar diferentes modelos en una conversación, los modelos posteriores deben soportar las modalidades de salida de los modelos anteriores como entrada</em>.</p>
+<div class="co co-info"><span class="co-t">ℹ️ NOTA</span>El propio Remote MCP sí está documentado como soportado directamente por la Interactions API mediante el tipo de tool <code class="ic">mcp_server</code> (ver capítulo 26.10).</div>
+<h4>🗄️ Almacenamiento y retención de datos</h4>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span><em>Por defecto, la API almacena todos los objetos Interaction (<code class="ic">store=true</code>) para simplificar el uso de las funciones de gestión de estado del lado servidor (con <code class="ic">previous_interaction_id</code>), la ejecución en segundo plano (con <code class="ic">background=true</code>) y fines de observabilidad. <b>Nivel de pago: el sistema retiene las interacciones durante 55 días. Nivel gratuito: el sistema retiene las interacciones durante 1 día.</b></em> Si no quieres que se almacenen, puedes usar <code class="ic">store=False</code> (ver capítulo 16, modo stateless).</div>
+</div>
+
+<div class="card">
+<h3>1️⃣2️⃣ Prompts</h3>
+<p>Un <b>prompt</b> es el texto (o contenido multimodal) que envías al modelo en el campo <code class="ic">input</code>. Con la Interactions API, el <code class="ic">input</code> puede ser:</p>
+<ul class="dot"><li><b>Una cadena de texto simple:</b></li></ul>
+<div class="codebox" data-lang="python"><pre>interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Explica la fotosíntesis en dos frases."
+)</pre></div>
+<ul class="dot">
+<li><b>Una lista de bloques de contenido tipados</b> (texto + imagen + audio, etc.), como se muestra en el capítulo 18 en adelante.</li>
+<li><b>Una lista de "steps" de historial completo</b> (modo stateless, capítulo 16).</li>
+</ul>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA · NO DETERMINISMO</span>Al ser Gemini un modelo generativo, una misma entrada puede producir salidas distintas en llamadas diferentes (salvo que fijes parámetros deterministas específicos donde la API lo permita). Nunca asumas que la salida será idéntica en cada ejecución; escribe "una posible respuesta sería..." en vez de "el modelo devolverá exactamente esto", salvo que estés usando salida estructurada con un esquema estricto (capítulo 24), que sí garantiza la <b>forma</b> (no el contenido) de la respuesta.</div>
+</div>
+</section>
+
+<!-- ============ CONFIG (13-15) ============ -->
+<section id="sec-config" class="section">
+<div class="sec-head"><span class="sec-chip">⚙️ Capítulos 13 – 15</span><h2>Configuración de generación</h2><p class="sub">generation_config, niveles de razonamiento (thinking_level) y system instructions.</p></div>
+
+<div class="card">
+<h3>1️⃣3️⃣ Configuración de generación (generation_config)</h3>
+<p>El objeto <code class="ic">generation_config</code> permite ajustar cómo genera el modelo. En la documentación oficial consultada, los parámetros de <code class="ic">generation_config</code> <b>verificados</b> para Gemini 3.7 Flash a través de la Interactions API son:</p>
+<div class="grid g3">
+<div class="mini-card"><h5>thinking_level</h5><p><code class="ic">"low"</code>, <code class="ic">"medium"</code> o <code class="ic">"high"</code> (ver capítulo 14).</p></div>
+<div class="mini-card"><h5>thinking_summaries</h5><p><code class="ic">"auto"</code> o <code class="ic">"none"</code>, para activar o desactivar los resúmenes del razonamiento (ver capítulos 14/34).</p></div>
+<div class="mini-card"><h5>tool_choice</h5><p>Controla si el modelo puede/debe llamar a funciones (<code class="ic">auto</code>, <code class="ic">any</code>, <code class="ic">none</code>, <code class="ic">validated</code>, o un objeto <code class="ic">allowed_tools</code>) — ver capítulo 26.</p></div>
+</div>
+<p>Ejemplo verificado en la documentación oficial:</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Analyze this payment processing pipeline for race conditions during retry attempts and rewrite the transaction locks safely.",
+    generation_config={
+        "thinking_level": "medium"  # Balanced reasoning effort for complex tasks
+    }
+)
+print(interaction.output_text)</pre></div>
+<h4>Parámetros de muestreo clásicos (temperature, top_p, top_k)</h4>
+<div class="co co-error"><span class="co-t">⛔ IMPORTANTE — REGLA DE MIGRACIÓN DOCUMENTADA</span>La guía oficial "What's new in Gemini 3.7 Flash" indica, dentro de la checklist de migración a los modelos Gemini 3.x, que hay que <b>eliminar los parámetros de muestreo obsoletos</b>: retirar <code class="ic">temperature</code>, <code class="ic">top_p</code> y <code class="ic">top_k</code> de las configuraciones de generación; reemplazar <code class="ic">thinking_budget</code> por el string enum <code class="ic">thinking_level</code>; eliminar <code class="ic">candidate_count</code> (no soportado en Gemini 3.x).<br><br>En consecuencia, para Gemini 3.7 Flash <b>no se deben usar</b> <code class="ic">temperature</code>, <code class="ic">top_p</code>, <code class="ic">top_k</code> ni <code class="ic">candidate_count</code>: la documentación oficial los marca como parámetros a eliminar en la migración a la serie Gemini 3.x. La configuración de generación se centra en <code class="ic">thinking_level</code> (y, cuando aplique, en el formato de salida — capítulo 24).</div>
+</div>
+
+<div class="card">
+<h3>1️⃣4️⃣ Niveles de razonamiento (thinking_level)</h3>
+<p>Gemini 3.7 Flash es un <b>modelo de razonamiento</b> ("thinking model"). Según la guía de novedades, <em>Gemini 3.7 Flash da a los desarrolladores control flexible sobre latencia e inteligencia ajustando el nivel de razonamiento del modelo</em>:</p>
+<div class="grid g3">
+<div class="mini-card"><h5>🟢 low</h5><p>Reduce el tiempo hasta la respuesta para tareas críticas en latencia, como pipelines de respuesta a incidentes, chat en tiempo real, redacción de borradores y análisis rápido de datos.</p></div>
+<div class="mini-card"><h5>🔵 medium (por defecto)</h5><p>Mejor calidad para la mayoría de tareas. Recomendado para código complejo y casos de uso agénticos, con mayor precisión en el primer intento.</p></div>
+<div class="mini-card"><h5>🟣 high</h5><p>Maximiza la capacidad del modelo para pensar y usar herramientas. Ideal para razonamiento complejo, matemáticas difíciles y las tareas de codificación y agentes más exigentes. Permite pensamientos y llamadas a funciones extendidos, con mayor consumo de tokens y coste.</p></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Modelo</th><th>Thinking por defecto</th><th>Niveles soportados</th></tr></thead>
+<tbody><tr><td><code class="ic">gemini-3.7-flash</code></td><td>On (medium)</td><td>low, medium, high</td></tr></tbody></table></div>
+<div class="co co-error"><span class="co-t">⛔ ERROR DOCUMENTADO</span>Nótese que la ficha técnica (capítulo 3) precisa que, a diferencia de otros modelos Gemini 3.x, <code class="ic">gemini-3.7-flash</code> <b>no soporta <code class="ic">minimal</code></b> como nivel: <em>Nota: minimal no está soportado y devuelve un error</em>.</div>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Provide a list of 3 famous physicists and their key contributions",
+    generation_config={
+        "thinking_level": "low"
+    }
+)
+print(interaction.output_text)</pre></div>
+<p class="mut">Ver el capítulo 34 para resúmenes de razonamiento (<code class="ic">thinking_summaries</code>), firmas de pensamiento (<code class="ic">thought signatures</code>) y streaming de pensamientos.</p>
+</div>
+
+<div class="card">
+<h3>1️⃣5️⃣ System instructions</h3>
+<p>La documentación de "Getting started" enlaza el uso de <code class="ic">system_instruction</code> al capítulo dedicado de generación de texto, indicando que sirve para <b>guiar el comportamiento del modelo</b> (definir un rol, un tono, restricciones de formato, etc.) de forma persistente durante la interacción.</p>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA CLAVE PARA PRODUCCIÓN</span>Según la sección de estado del lado servidor de la Interactions API, <code class="ic">system_instruction</code> es un parámetro <b>"interaction-scoped"</b> (con alcance por interacción), no un valor que se herede automáticamente entre turnos:<br><br><em>El parámetro <code class="ic">previous_interaction_id</code> preserva únicamente el historial de la conversación (entradas y salidas). Los demás parámetros tienen alcance por interacción y se aplican solo a la interacción específica que estás generando en ese momento: <code class="ic">tools</code>, <code class="ic">system_instruction</code>, <code class="ic">generation_config</code> (incluyendo thinking_level, temperature, etc.). Esto significa que <b>debes volver a especificar estos parámetros en cada nueva interacción</b> si quieres que se apliquen.</em><br><br><b>Consecuencia práctica:</b> si defines una <code class="ic">system_instruction</code> en el primer turno de una conversación y luego encadenas turnos con <code class="ic">previous_interaction_id</code>, debes volver a enviar <code class="ic">system_instruction</code> en cada turno si quieres que siga aplicándose; no se "recuerda" automáticamente igual que el historial de mensajes.</div>
+</div>
+</section>
+
+<!-- ============ CONVERSACION (16-17) ============ -->
+<section id="sec-conversacion" class="section">
+<div class="sec-head"><span class="sec-chip">💬 Capítulos 16 – 17</span><h2>Conversaciones y Streaming</h2><p class="sub">Conversaciones multi-turno (stateful vs stateless) y streaming con Server-Sent Events.</p></div>
+
+<div class="card">
+<h3>1️⃣6️⃣ Conversaciones multi-turno</h3>
+<p>La Interactions API soporta dos estrategias, documentadas explícitamente:</p>
+<div class="tabs-btns">
+<button type="button" class="tab-btn active" data-tp="tpStateful">16.1 · Modo stateful (recomendado)</button>
+<button type="button" class="tab-btn" data-tp="tpStateless">16.2 · Modo stateless</button>
+<button type="button" class="tab-btn" data-tp="tpBest">16.3 · Buenas prácticas</button>
+</div>
+<div class="tab-panel active" id="tpStateful">
+<p><b>Stateful (recomendado):</b> continúa una conversación en el servidor usando <code class="ic">previous_interaction_id</code>. Ideal para la mayoría de flujos de chat y agénticos donde quieres que el servidor gestione el historial y optimice el cacheo.</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+# Estado del lado servidor (recomendado)
+interaction1 = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="I have 2 dogs in my house.",
+)
+print("Response 1:", interaction1.output_text)
+
+interaction2 = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="How many paws are in my house?",
+    previous_interaction_id=interaction1.id,
+)
+print("Response 2:", interaction2.output_text)</pre></div>
+<p class="mut">Este código reproduce el ejemplo oficial de "Multi-turn conversations" de la guía "Getting started".</p>
+</div>
+<div class="tab-panel" id="tpStateless">
+<p><b>Stateless:</b> gestiona el historial de la conversación en el cliente, enviando todos los turnos anteriores (incluyendo pensamientos y pasos de herramientas intermedios) en cada petición.</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+history = [
+    {
+        "type": "user_input",
+        "content": [{"type": "text", "text": "I have 2 dogs in my house."}]
+    }
+]
+
+interaction1 = client.interactions.create(
+    model="gemini-3.7-flash",
+    store=False,
+    input=history
+)
+print("Response 1:", interaction1.steps[-1].content[0].text)
+
+for step in interaction1.steps:
+    history.append(step.model_dump())
+
+history.append({
+    "type": "user_input",
+    "content": [{"type": "text", "text": "How many paws are in my house?"}]
+})
+
+interaction2 = client.interactions.create(
+    model="gemini-3.7-flash",
+    store=False,
+    input=history
+)
+print("Response 2:", interaction2.steps[-1].content[0].text)</pre></div>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span>En modo stateless, la documentación advierte: <em>debes preservar y reenviar todos los pasos generados por el modelo (incluidos los pasos <code class="ic">thought</code> y <code class="ic">function_call</code>) exactamente como se recibieron</em>.</div>
+</div>
+<div class="tab-panel" id="tpBest">
+<ul class="dot">
+<li><b>Tasa de aciertos de caché:</b> el cacheo implícito está soportado tanto en modo stateful como stateless. Usar <code class="ic">previous_interaction_id</code> (stateful) para continuar conversaciones permite al sistema aprovechar más fácilmente el cacheo implícito del historial de la conversación, lo que mejora el rendimiento y reduce costes.</li>
+<li><b>Mezcla de interacciones:</b> tienes la flexibilidad de mezclar interacciones de Agente y de Modelo dentro de una misma conversación. Por ejemplo, puedes usar un agente especializado, como Deep Research, para la recolección inicial de datos, y luego usar un modelo Gemini estándar para tareas de seguimiento como resumir o reformatear, enlazando estos pasos con <code class="ic">previous_interaction_id</code>.</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<h3>1️⃣7️⃣ Streaming</h3>
+<p>Para experiencias más fluidas (por ejemplo, imprimir la respuesta a medida que se genera), la Interactions API soporta streaming mediante <b>Server-Sent Events (SSE)</b>.</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+stream = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Explain how AI works",
+    stream=True
+)
+
+for event in stream:
+    print(event)</pre></div>
+<p>Según la documentación: <em>cuando se hace streaming, el servidor responde con un flujo de eventos server-sent (SSE). Cada evento incluye un <code class="ic">type</code> y datos JSON</em>.</p>
+<h4>Ejemplo real de la secuencia de eventos (extraído de la documentación oficial)</h4>
+<div class="codebox" data-lang="sse"><pre>event: interaction.created
+data: {"interaction":{"id":"v1_Chd...","status":"in_progress","model":"gemini-3.7-flash"},"event_type":"interaction.created"}
+
+event: step.start
+data: {"index":0,"step":{"type":"thought"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":0,"delta":{"signature":"EvEFCu4F...","type":"thought_signature"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":0,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":1,"step":{"type":"model_output"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":1,"delta":{"text":"AI ","type":"text"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":1,"delta":{"text":"works ","type":"text"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":1,"event_type":"step.stop"}
+
+event: interaction.completed
+data: {"interaction":{"id":"v1_Chd...","status":"completed","usage":{"total_tokens":197}},"event_type":"interaction.completed"}</pre></div>
+<div class="co co-warn"><span class="co-t">⚠️ STREAMING DE LLAMADAS A FUNCIONES (TOOL CALLS)</span>Cuando se combinan <code class="ic">tools</code> con <code class="ic">stream=True</code>, los argumentos de la función pueden llegar <b>fragmentados</b> en varios eventos <code class="ic">step.delta</code> de tipo <code class="ic">arguments</code>, que hay que ir concatenando hasta reconstruir el JSON completo antes de ejecutar la función. Ver el ejemplo completo en el capítulo 26 ("Stream tool calls").</div>
+</div>
+</section>
+
+<!-- ============ MULTIMODAL (18-23) ============ -->
+<section id="sec-multimodal" class="section">
+<div class="sec-head"><span class="sec-chip">🎛️ Capítulos 18 – 23</span><h2>Multimodalidad y contexto largo</h2><p class="sub">Texto, imágenes (entrada y generación), vídeo, audio, PDF/documentos y ventanas de contexto largas.</p></div>
+
+<div class="card">
+<h3>1️⃣8️⃣ Multimodalidad: texto</h3>
+<p>El caso más simple: enviar solo texto como <code class="ic">input</code>, tal como se vio en el capítulo 9. Gemini 3.7 Flash procesa el texto usando su ventana de contexto de <b>1.048.576</b> tokens de entrada, lo que permite incluir documentos largos, historiales de conversación extensos o grandes bloques de código directamente en el prompt (ver también capítulo 23, "Contexto largo").</p>
+</div>
+
+<div class="card">
+<h3>1️⃣9️⃣ Multimodalidad: imágenes (entrada y generación)</h3>
+<h4>19.1 · Comprensión de imágenes (entrada)</h4>
+<p>Gemini 3.7 Flash <b>sí admite imágenes como entrada</b> (ver ficha técnica, capítulo 3). Ejemplo oficial combinando una imagen local (en base64) con un archivo de audio remoto (por URI):</p>
+<div class="codebox" data-lang="python"><pre>import base64
+from google import genai
+
+client = genai.Client()
+
+# Cargar una imagen local
+with open("sample.jpg", "rb") as f:
+    image_bytes = f.read()
+
+image_b64 = base64.b64encode(image_bytes).decode("utf-8")
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input=[
+        {"type": "text", "text": "Compare this local image and this remote audio file."},
+        {
+            "type": "image",
+            "data": image_b64,
+            "mime_type": "image/jpeg"
+        },
+        {
+            "type": "audio",
+            "uri": "https://storage.googleapis.com/generativeai-downloads/data/sample.mp3",
+            "mime_type": "audio/mp3"
+        }
+    ]
+)
+print(interaction.output_text)</pre></div>
+<p class="mut">Este ejemplo reproduce el snippet oficial de "Multimodal understanding" en la guía "Getting started".</p>
+<h4>19.2 · Generación de imágenes: NO es una capacidad de Gemini 3.7 Flash</h4>
+<div class="co co-error"><span class="co-t">⛔ IMPORTANTE DISTINGUIR</span>La ficha técnica de <code class="ic">gemini-3.7-flash</code> indica explícitamente <b>Image generation: No soportado</b>. La generación de imágenes ("Nano Banana") se realiza con <b>modelos dedicados</b>, distintos de Gemini 3.7 Flash.</div>
+<p>Ejemplo oficial usando <code class="ic">gemini-3.1-flash-image</code>:</p>
+<div class="codebox" data-lang="python"><pre>import base64
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.1-flash-image",
+    input="Generate an image of a futuristic city skyline at sunset",
+)
+
+with open("generated_image.png", "wb") as f:
+    f.write(base64.b64decode(interaction.output_image.data))</pre></div>
+<div class="co co-info"><span class="co-t">ℹ️ NOTA</span>Este es el ejemplo oficial de "Multimodal generation" en la guía "Getting started"; nótese que usa un modelo distinto (<code class="ic">gemini-3.1-flash-image</code>), no <code class="ic">gemini-3.7-flash</code>.</div>
+</div>
+
+<div class="grid g2">
+<div class="card" style="margin-bottom:0">
+<h3>2️⃣0️⃣ Vídeo</h3>
+<p>Según la ficha técnica, Gemini 3.7 Flash admite <b>entrada de vídeo</b>. El patrón de envío sigue el mismo esquema de bloques de contenido tipados que se muestra para imagen y audio en el capítulo 19 (bloques <code class="ic">{"type": "video", ...}</code> con <code class="ic">data</code>/<code class="ic">uri</code> y <code class="ic">mime_type</code>).</p>
+<div class="co co-warn"><span class="co-t">⚠️ LIMITACIÓN DOCUMENTADA</span><em>Video metadata: el campo <code class="ic">video_metadata</code>, usado para fijar intervalos de recorte y frame rates personalizados para comprensión de vídeo, es soportado por la API generateContent pero <b>todavía no está disponible en la Interactions API</b>.</em> Si tu caso de uso requiere recortar un vídeo a un intervalo concreto o fijar un frame rate personalizado, actualmente debes usar <code class="ic">generateContent</code> en lugar de la Interactions API.</div>
+</div>
+<div class="card" style="margin-bottom:0">
+<h3>2️⃣1️⃣ Audio</h3>
+<p>Gemini 3.7 Flash admite <b>audio como entrada</b> (transcripción, resumen, respuesta a preguntas sobre un archivo de audio), pero, según la ficha técnica, <b>no genera audio</b>: <em>Audio generation: No soportado</em>.</p>
+<p>El ejemplo del capítulo 19.1 ya muestra cómo enviar un archivo de audio remoto mediante un bloque <code class="ic">{"type": "audio", "uri": ..., "mime_type": "audio/mp3"}</code>.</p>
+</div>
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+<div class="card" style="margin-bottom:0">
+<h3>2️⃣2️⃣ PDF y documentos</h3>
+<p>Gemini 3.7 Flash admite <b>PDF como entrada</b>. El patrón de envío es el mismo sistema de bloques de contenido tipados usado para el resto de modalidades: se puede enviar el PDF como <code class="ic">data</code> en base64 (con <code class="ic">mime_type: "application/pdf"</code>) o mediante <code class="ic">uri</code>, siguiendo la misma estructura que los ejemplos de imagen y audio del capítulo 19.</p>
+</div>
+<div class="card" style="margin-bottom:0">
+<h3>2️⃣3️⃣ Contexto largo</h3>
+<p>Con <b>1.048.576</b> tokens de entrada, Gemini 3.7 Flash permite trabajar con documentos, bases de código o históricos de conversación muy extensos en un único prompt. La documentación oficial general de la Gemini API dedica una guía específica a este tema ("Long context"), enlazada en la barra de navegación de <code class="ic">ai.google.dev/gemini-api/docs/long-context</code>; su contenido detallado no formó parte de las páginas verificadas en esta sesión, por lo que no se reproduce contenido no confirmado.</p>
+<div class="co co-info"><span class="co-t">ℹ️ REGLA GENERAL DOCUMENTADA</span>Al usar contexto largo en conversaciones multi-turno, el modo <b>stateful</b> con <code class="ic">previous_interaction_id</code> favorece el cacheo implícito y reduce el coste de reenviar todo el contexto en cada turno (ver capítulo 33).</div>
+</div>
+</div>
+</section>
+
+<!-- ============ JSON (24-25) ============ -->
+<section id="sec-json" class="section">
+<div class="sec-head"><span class="sec-chip">🧩 Capítulos 24 – 25</span><h2>Structured outputs y JSON</h2><p class="sub">Forzar respuestas JSON válidas con esquemas definidos por ti, usando Pydantic y response_format.</p></div>
+
+<div class="card">
+<h3>2️⃣4️⃣ Structured outputs</h3>
+<p>Structured output permite <b>forzar que la respuesta del modelo sea un JSON que cumpla un esquema definido por ti</b>. Según la documentación: <em>Structured output funciona con Pydantic (Python) y Zod (JavaScript)</em>.</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+class Recipe(BaseModel):
+    recipe_name: str = Field(description="Name of the recipe.")
+    ingredients: List[str] = Field(description="List of ingredients.")
+    prep_time_minutes: Optional[int] = Field(description="Prep time in minutes.")
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Give me a recipe for banana bread",
+    response_format={
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": Recipe.model_json_schema()
+    },
+)
+
+recipe = Recipe.model_validate_json(interaction.output_text)
+print(recipe)</pre></div>
+<p>Este código reproduce el ejemplo oficial "Use structured output" de la guía "Getting started". La respuesta oficial de ejemplo:</p>
+<div class="codebox" data-lang="json"><pre>{
+  "recipe_name": "Classic Banana Bread",
+  "ingredients": [
+    "3 ripe bananas, mashed",
+    "1/3 cup melted butter",
+    "3/4 cup sugar",
+    "1 egg, beaten",
+    "1 teaspoon vanilla extract",
+    "1 teaspoon baking soda",
+    "Pinch of salt",
+    "1.5 cups all-purpose flour"
+  ],
+  "prep_time_minutes": 15
+}</pre></div>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Como recuerda la documentación: <em>el bloque de texto de salida contiene una cadena JSON válida que cumple exactamente con el esquema solicitado</em>. Puedes combinar <code class="ic">response_format</code> con <code class="ic">function calling</code> (mencionado en la sección "Function calling with Structured output" de la documentación oficial): <em>para los modelos de la serie Gemini 3, combina function calling con structured output para respuestas consistentemente formateadas</em>.</div>
+</div>
+
+<div class="card">
+<h3>2️⃣5️⃣ JSON y esquemas</h3>
+<p>El campo <code class="ic">response_format</code> acepta un <b>esquema JSON estándar</b> (compatible con JSON Schema, generado por ejemplo con <code class="ic">Model.model_json_schema()</code> de Pydantic). El objeto tiene la forma:</p>
+<div class="codebox" data-lang="python"><pre>response_format={
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": { ... }  # JSON Schema
+}</pre></div>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span>Para esquemas más complejos (anidados, recursivos, con <code class="ic">enum</code>, etc.), la documentación remite a la guía dedicada de "Structured output" (<code class="ic">ai.google.dev/gemini-api/docs/structured-output</code>). El contenido detallado de esa guía específica (tipos recursivos, límites de anidación) no fue parte de las páginas verificadas en esta sesión; consúltala directamente antes de construir esquemas muy complejos en producción.</div>
+</div>
+</section>
+
+<!-- ============ FUNCTION CALLING (26) ============ -->
+<section id="sec-functions" class="section">
+<div class="sec-head"><span class="sec-chip">🔧 Capítulo 26</span><h2>Function calling</h2><p class="sub">Conecta el modelo con tu propio código: casos de uso, flujo de 4 pasos, ejemplos completos, paralelo, composicional, tool_choice, MCP remoto, streaming y buenas prácticas.</p></div>
+
+<div class="card">
+<p>Function calling conecta el modelo con tu propio código: <b>el modelo no ejecuta la función</b>, solo decide cuándo llamarla y con qué argumentos; tu aplicación la ejecuta y le devuelve el resultado.</p>
+<h4>26.1 · Casos de uso documentados</h4>
+<div class="grid g3">
+<div class="mini-card"><h5>🎬 Take Actions</h5><p>Interactuar con sistemas externos vía APIs, como agendar citas, crear facturas, enviar emails o controlar dispositivos de hogar inteligente.</p></div>
+<div class="mini-card"><h5>📚 Augment Knowledge</h5><p>Acceder a información de fuentes externas como bases de datos, APIs y bases de conocimiento.</p></div>
+<div class="mini-card"><h5>🧮 Extend Capabilities</h5><p>Usar herramientas externas para realizar cálculos y extender las limitaciones del modelo, como una calculadora o la creación de gráficos.</p></div>
+</div>
+<h4>26.2 · Cómo funciona (flujo de 4 pasos)</h4>
+<ol class="steps">
+<li><b>Define Function Declaration:</b> define el nombre, parámetros y propósito de la función al modelo.</li>
+<li><b>Call LLM with function declarations:</b> envía el prompt del usuario junto con la(s) declaración(es) de función al modelo.</li>
+<li><b>Execute Function Code (responsabilidad tuya):</b> el modelo no ejecuta la función por sí mismo. Extrae el nombre y los argumentos y ejecútala en tu aplicación.</li>
+<li><b>Create user friendly response:</b> envía el resultado de vuelta al modelo para obtener una respuesta final orientada al usuario.</li>
+</ol>
+</div>
+
+<div class="card">
+<h4>26.3 · Ejemplo completo (modo stateful, recomendado)</h4>
+<div class="codebox" data-lang="python"><pre>import json
+from google import genai
+
+client = genai.Client()
+
+weather_tool = {
+    "type": "function",
+    "name": "get_current_temperature",
+    "description": "Gets the current temperature for a given location.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "location": {
+                "type": "string",
+                "description": "The city name, e.g. San Francisco",
+            },
+        },
+        "required": ["location"],
+    },
+}
+
+available_functions = {
+    "get_current_temperature": lambda location: {
+        "location": location, "temperature": "22", "unit": "celsius"
+    },
+}
+
+user_input = "What is the temperature in London?"
+previous_id = None
+
+while True:
+    interaction = client.interactions.create(
+        model="gemini-3.7-flash",
+        input=user_input,
+        tools=[weather_tool],
+        previous_interaction_id=previous_id,
+    )
+
+    function_results = []
+    for step in interaction.steps:
+        if step.type == "function_call":
+            result = available_functions[step.name](**step.arguments)
+            print(f"Called {step.name}({step.arguments}) → {result}")
+            function_results.append({
+                "type": "function_result",
+                "name": step.name,
+                "call_id": step.id,
+                "result": [{"type": "text", "text": json.dumps(result)}],
+            })
+
+    if not function_results:
+        break
+
+    user_input = function_results
+    previous_id = interaction.id
+
+print(interaction.output_text)</pre></div>
+<p class="mut">Este código reproduce el ejemplo oficial "Call your own functions" (modo stateful) de la guía "Getting started".</p>
+<h4>26.4 · Declaración de funciones — campos obligatorios</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Campo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code class="ic">type</code> (string)</td><td>Debe ser <code class="ic">"function"</code> para funciones personalizadas.</td></tr>
+<tr><td><code class="ic">name</code> (string)</td><td>Nombre único de la función (usa guiones bajos o camelCase).</td></tr>
+<tr><td><code class="ic">description</code> (string)</td><td>Explicación clara del propósito de la función.</td></tr>
+<tr><td><code class="ic">parameters</code> (object)</td><td>Parámetros de entrada que la función espera — <code class="ic">type</code>: el tipo de dato general, como object; <code class="ic">properties</code>: parámetros individuales con tipo y descripción; <code class="ic">required</code>: nombres de parámetros obligatorios.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card">
+<h4>26.5 · Function calling en paralelo</h4>
+<p><em>Llama a múltiples funciones a la vez cuando son independientes</em>:</p>
+<div class="codebox" data-lang="python"><pre>power_disco_ball = {"type": "function", "name": "power_disco_ball", "description": "Powers the disco ball.",
+    "parameters": {"type": "object", "properties": {"power": {"type": "boolean"}}, "required": ["power"]}}
+
+start_music = {"type": "function", "name": "start_music", "description": "Play music.",
+    "parameters": {"type": "object", "properties": {"energetic": {"type": "boolean"}, "loud": {"type": "boolean"}}, "required": ["energetic", "loud"]}}
+
+dim_lights = {"type": "function", "name": "dim_lights", "description": "Dim the lights.",
+    "parameters": {"type": "object", "properties": {"brightness": {"type": "number"}}, "required": ["brightness"]}}
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Turn this place into a party!",
+    tools=[power_disco_ball, start_music, dim_lights],
+    generation_config={"tool_choice": "any"},
+)
+
+for step in interaction.steps:
+    if step.type == "function_call":
+        args = ", ".join(f"{key}={val}" for key, val in step.arguments.items())
+        print(f"{step.name}({args})")</pre></div>
+<h4>26.6 · Function calling composicional</h4>
+<p>Permite <b>encadenar funciones</b> (por ejemplo, obtener el clima de una ciudad y, en función del resultado, decidir la temperatura del termostato) usando dos declaraciones de función distintas en el mismo <code class="ic">tools</code>, tal como muestra el ejemplo oficial "Compositional function calling" (idéntico patrón que 26.3, pero con dos funciones y lógica condicional expresada en el propio prompt).</p>
+<h4>26.7 · Modos de function calling (tool_choice)</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Modo</th><th>Comportamiento</th></tr></thead>
+<tbody>
+<tr><td><code class="ic">auto</code> (por defecto)</td><td>El modelo decide si llamar a una función o responder directamente.</td></tr>
+<tr><td><code class="ic">any</code></td><td>El modelo está obligado a predecir siempre una llamada a función.</td></tr>
+<tr><td><code class="ic">none</code></td><td>Al modelo se le prohíbe hacer llamadas a funciones.</td></tr>
+<tr><td><code class="ic">validated</code></td><td>El modelo garantiza la adherencia al esquema de la función.</td></tr>
+</tbody></table></div>
+<div class="codebox" data-lang="python"><pre>generation_config = {
+    "tool_choice": {
+        "allowed_tools": {
+            "mode": "any",
+            "tools": ["get_current_temperature"]
+        }
+    }
+}</pre></div>
+<h4>26.8 · Multi-tool use (combinar herramientas integradas + funciones propias)</h4>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span><em>Puedes habilitar múltiples herramientas, combinando herramientas integradas con function calling en la misma petición. Los modelos Gemini 3 pueden combinar herramientas integradas con function calling de fábrica en Interactions. Pasar <code class="ic">previous_interaction_id</code> hace circular automáticamente el contexto de la herramienta integrada.</em></div>
+<h4>26.9 · Respuestas de función multimodales</h4>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span><em>Para los modelos de la serie Gemini 3, puedes incluir contenido multimodal en las partes de respuesta de función que envías al modelo. El modelo puede procesar este contenido multimodal en su siguiente turno para producir una respuesta más informada.</em> Se incluye añadiendo varios bloques de contenido (<code class="ic">text</code>, <code class="ic">image</code>, etc.) dentro del campo <code class="ic">result</code> del paso <code class="ic">function_result</code>.</div>
+</div>
+
+<div class="card">
+<h4>26.10 · Remote MCP (Model Context Protocol)</h4>
+<p>La Interactions API permite conectar servidores MCP remotos como herramienta: <em>La Interactions API soporta conectar con servidores MCP remotos para dar al modelo acceso a herramientas y servicios externos. Proporcionas el <code class="ic">name</code> y la <code class="ic">url</code> del servidor en la configuración de tools</em>.</p>
+<div class="co co-warn"><span class="co-t">⚠️ RESTRICCIONES DOCUMENTADAS</span>
+<ul class="dot" style="margin-bottom:0">
+<li><b>Tipos de servidor:</b> Remote MCP solo funciona con servidores <b>Streamable HTTP</b>. Los servidores SSE (Server-Sent Events) <b>no están soportados</b>.</li>
+<li><b>Nomenclatura:</b> los nombres de servidor MCP <b>no deben incluir el carácter "-"</b>. Usa nombres de servidor en <b>snake_case</b>.</li>
+</ul></div>
+<div class="codebox" data-lang="python"><pre>interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Check the weather in San Francisco.",
+    tools=[
+        {
+            "type": "mcp_server",
+            "name": "weather",
+            "url": "https://gemini-api-demos.uc.r.appspot.com/mcp",
+        }
+    ]
+)</pre></div>
+<h4>26.11 · Streaming de tool calls</h4>
+<div class="acc">
+<button type="button" class="acc-head">📜 Ver código completo: streaming con concatenación de argumentos <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<div class="codebox" data-lang="python"><pre>import json
+from google import genai
+
+client = genai.Client()
+
+weather_tool = {
+    "type": "function",
+    "name": "get_weather",
+    "description": "Gets the weather for a given location.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "location": {"type": "string", "description": "The city and state"}
+        },
+        "required": ["location"]
+    }
+}
+
+stream = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="What is the weather in Paris?",
+    tools=[weather_tool],
+    stream=True
+)
+
+current_calls = {}
+tool_calls = []
+
+for event in stream:
+    if event.event_type == "step.start":
+        if event.step.type == "function_call":
+            current_calls[event.index] = {
+                "id": event.step.id,
+                "name": event.step.name,
+                "arguments": ""
+            }
+    elif event.event_type == "step.delta":
+        if event.delta.type == "arguments":
+            if event.index in current_calls:
+                current_calls[event.index]["arguments"] += event.delta.partial_arguments
+        elif event.delta.type == "text":
+            print(event.delta.text, end="", flush=True)
+    elif event.event_type == "interaction.completed":
+        for index, call in current_calls.items():
+            args = json.loads(call["arguments"]) if call["arguments"] else {}
+            tool_calls.append({
+                "type": "function_call",
+                "id": call["id"],
+                "name": call["name"],
+                "arguments": args
+            })
+        print("\nFinal tool calls ready to execute:")
+        print(json.dumps(tool_calls, indent=2))</pre></div>
+</div></div></div>
+<h4>26.12 · Buenas prácticas documentadas</h4>
+<div class="grid g2">
+<div class="mini-card"><h5>📝 Function and Parameter Descriptions</h5><p>Sé claro y específico.</p></div>
+<div class="mini-card"><h5>🏷️ Naming</h5><p>Usa nombres descriptivos sin espacios ni caracteres especiales.</p></div>
+<div class="mini-card"><h5>🔢 Strong Typing</h5><p>Usa tipos específicos (integer, string, enum).</p></div>
+<div class="mini-card"><h5>🧰 Tool Selection</h5><p>Mantén el conjunto activo en <b>10-20 herramientas como máximo</b>.</p></div>
+<div class="mini-card"><h5>💬 Prompt Engineering</h5><p>Proporciona contexto e instrucciones.</p></div>
+<div class="mini-card"><h5>✅ Validation</h5><p>Valida las llamadas a función antes de ejecutarlas.</p></div>
+<div class="mini-card"><h5>🚨 Error Handling</h5><p>Implementa un manejo de errores robusto.</p></div>
+<div class="mini-card"><h5>🔒 Security</h5><p>Usa la autenticación apropiada para APIs externas.</p></div>
+</div>
+<h4>26.13 · Notas y limitaciones documentadas</h4>
+<ul class="dot">
+<li>Solo un subconjunto del esquema OpenAPI está soportado.</li>
+<li>Para el modo <code class="ic">any</code>, la API puede rechazar esquemas muy grandes o profundamente anidados.</li>
+<li>Los tipos de parámetro soportados en Python son limitados.</li>
+</ul>
+<h4>26.14 · Workaround para errores Malformed_Function_Call</h4>
+<p>Si tu prompt exige que el modelo emita texto estructurado (XML, YAML, JSON) justo antes de llamar a una herramienta, la llamada puede fallar. Solución preferida documentada:</p>
+<div class="co co-example"><span class="co-t">✅ SOLUCIÓN</span><em>Instruye al modelo para que ponga sus notas de trabajo previas dentro de una función dedicada <code class="ic">update()</code> en vez de texto plano estructurado</em>, en lugar de usar bloques <code class="ic">&lt;UPDATE&gt;</code> en texto libre.</div>
+</div>
+</section>
+
+<!-- ============ TOOLS (27-32) ============ -->
+<section id="sec-tools" class="section">
+<div class="sec-head"><span class="sec-chip">🧰 Capítulos 27 – 32</span><h2>Tools integradas</h2><p class="sub">Google Search / grounding, URL context, Code execution, Computer use y File search.</p></div>
+
+<div class="card">
+<h3>2️⃣7️⃣ Tools (herramientas integradas)</h3>
+<p>La Interactions API expone herramientas integradas (<code class="ic">google_search</code>, <code class="ic">code_execution</code>, <code class="ic">url_context</code>, <code class="ic">file_search</code>, <code class="ic">maps</code> — grounding con Google Maps —, <code class="ic">computer_use</code>) además de tus propias funciones (<code class="ic">function</code>) y servidores MCP remotos (<code class="ic">mcp_server</code>, capítulo 26.10). Todas se pasan en la lista <code class="ic">tools=[...]</code> con el mismo patrón <code class="ic">{"type": "..."}</code>.</p>
+<p>Según la ficha técnica de Gemini 3.7 Flash (capítulo 3), las herramientas integradas soportadas por este modelo concreto son: <span class="badge b-cyan">caching</span><span class="badge b-cyan">code execution</span><span class="badge b-amber">computer use (Preview)</span><span class="badge b-cyan">file search</span><span class="badge b-cyan">function calling</span><span class="badge b-cyan">grounding con Google Maps</span><span class="badge b-cyan">search grounding</span><span class="badge b-cyan">structured outputs</span><span class="badge b-cyan">thinking</span><span class="badge b-cyan">URL context</span></p>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>El resto de este tutorial cubre en detalle las que se verificaron con ejemplo de código oficial (Google Search, capítulo 28) y describe, a nivel conceptual y siguiendo el mismo patrón documentado (<code class="ic">{"type": "&lt;nombre&gt;"}</code> dentro de <code class="ic">tools</code>), las demás herramientas integradas (capítulos 29-32), remitiendo a sus guías oficiales dedicadas para el detalle de parámetros avanzados no verificados en esta sesión.</div>
+</div>
+
+<div class="card">
+<h3>2️⃣8️⃣ Google Search / grounding</h3>
+<p>Permite <b>fundamentar (ground) la respuesta del modelo en resultados de búsqueda actuales</b>, con citas automáticas.</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Who won the euro 2024?",
+    tools=[{"type": "google_search"}]
+)
+
+print(interaction.output_text)
+
+# Print citations
+for step in interaction.steps:
+    if step.type == "model_output":
+        for content_block in step.content:
+            if content_block.type == "text" and content_block.annotations:
+                print("\nCitations:")
+                for annotation in content_block.annotations:
+                    if annotation.type == "url_citation":
+                        print(f"  [{annotation.title}]({annotation.url})")</pre></div>
+<p>Este ejemplo reproduce literalmente el snippet oficial "Use tools" de la guía "Getting started". La documentación describe el comportamiento así: <em>la API automáticamente busca, procesa los resultados y devuelve citas</em>. Respuesta oficial de ejemplo (estructura de pasos):</p>
+<div class="codebox" data-lang="json"><pre>{
+  "steps": [
+    {"type": "thought", "signature": "EvEFCu4F..."},
+    {
+      "type": "google_search_call",
+      "arguments": {"queries": ["UEFA Euro 2024 winner"]}
+    },
+    {
+      "type": "google_search_result",
+      "call_id": "search_001",
+      "result": [{"search_suggestions": "&lt;!-- HTML and CSS search widget --&gt;"}]
+    },
+    {
+      "type": "model_output",
+      "content": [{
+        "type": "text",
+        "text": "Spain won Euro 2024, defeating England 2-1 in the final.",
+        "annotations": [{
+          "type": "url_citation",
+          "url": "https://www.uefa.com/euro2024",
+          "title": "uefa.com",
+          "start_index": 0,
+          "end_index": 56
+        }]
+      }]
+    }
+  ]
+}</pre></div>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Como recuerda la documentación: <em>los pasos de búsqueda quedan detallados en el historial de la interacción, y la salida final incluye citas en línea que apuntan a fuentes web</em>.</div>
+</div>
+
+<div class="grid g2">
+<div class="card" style="margin-bottom:0">
+<h3>2️⃣9️⃣ URL context</h3>
+<p>Según la ficha técnica, URL context está <b>soportado</b> en Gemini 3.7 Flash. Esta herramienta integrada permite <b>pasar URLs públicas directamente</b> para fundamentar la respuesta en el contenido de esas páginas web (sin necesidad de hacer scraping manual desde tu código). Sigue el mismo patrón que el resto de tools integradas: se declara dentro de la lista <code class="ic">tools</code> de <code class="ic">interactions.create(...)</code>.</p>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span>El detalle completo de parámetros avanzados se documenta en la guía oficial dedicada (<code class="ic">ai.google.dev/gemini-api/docs/url-context</code>), no verificada en profundidad en esta sesión; consúltala antes de un uso avanzado en producción.</div>
+</div>
+<div class="card" style="margin-bottom:0">
+<h3>3️⃣0️⃣ Code execution</h3>
+<p>Según la ficha técnica, Code execution está <b>soportado</b> en Gemini 3.7 Flash. Permite al modelo <b>escribir y ejecutar código</b> (típicamente Python) en un entorno gestionado por Google para realizar cálculos, procesar datos o verificar su propio razonamiento antes de responder, sin que tu aplicación tenga que ejecutar ese código localmente. Se declara igualmente dentro de <code class="ic">tools=[...]</code>.</p>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span>Los detalles finos (límites de tiempo de ejecución, bibliotecas disponibles dentro del sandbox) se documentan en la guía oficial dedicada (<code class="ic">ai.google.dev/gemini-api/docs/code-execution</code>), no verificada en profundidad en esta sesión.</div>
+</div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card" style="margin-bottom:0">
+<h3>3️⃣1️⃣ Computer use</h3>
+<p>Según la ficha técnica, Computer use está <b>soportado (Preview)</b> en Gemini 3.7 Flash — es decir, disponible pero marcado explícitamente como <span class="badge b-amber">Preview</span>, no como funcionalidad estable de disponibilidad general.</p>
+<p>Esta herramienta permite al modelo <b>interactuar con una interfaz gráfica</b> (navegador/pantalla), observando capturas de pantalla y emitiendo acciones (clics, teclado, scroll).</p>
+<div class="co co-warn"><span class="co-t">⚠️ PREVIEW</span>Al estar en Preview, su comportamiento, límites y disponibilidad pueden cambiar con menor aviso previo que las funciones GA; consulta siempre la guía oficial dedicada (<code class="ic">ai.google.dev/gemini-api/docs/computer-use</code>) antes de depender de ella en producción.</div>
+</div>
+<div class="card" style="margin-bottom:0">
+<h3>3️⃣2️⃣ File search</h3>
+<p>Según la ficha técnica, File search está <b>soportado</b> en Gemini 3.7 Flash. Permite <b>indexar y buscar sobre documentos y archivos multimedia subidos previamente</b>, de forma que el modelo pueda fundamentar sus respuestas en ese corpus (patrón habitual de recuperación aumentada, RAG, gestionado por la propia API en vez de que tú implementes tu propio almacén vectorial).</p>
+<div class="co co-warn"><span class="co-t">⚠️ ADVERTENCIA</span>El detalle de la API de indexado y de límites de tamaño/cantidad de documentos se documenta en la guía oficial dedicada (<code class="ic">ai.google.dev/gemini-api/docs/file-search</code>), no verificada en profundidad en esta sesión.</div>
+</div>
+</div>
+</section>
+
+<!-- ============ THINKING + CACHING (33-34) ============ -->
+<section id="sec-thinking" class="section">
+<div class="sec-head"><span class="sec-chip">🧠 Capítulos 33 – 34</span><h2>Context caching y Thinking en profundidad</h2><p class="sub">Caching implícito vs explícito, pasos thought, firmas de pensamiento, resúmenes, streaming y precio del razonamiento.</p></div>
+
+<div class="card">
+<h3>3️⃣3️⃣ Context caching</h3>
+<p>Según la ficha técnica, Caching está <b>soportado</b> en Gemini 3.7 Flash. En el contexto de la Interactions API, el mecanismo documentado y verificado es el <b>caching implícito</b>:</p>
+<div class="co co-info"><span class="co-t">ℹ️ CACHING IMPLÍCITO</span><em>El caching implícito está soportado tanto en modo stateful como stateless. Usar <code class="ic">previous_interaction_id</code> (stateful) para continuar conversaciones permite al sistema aprovechar más fácilmente el cacheo implícito del historial de la conversación, lo que mejora el rendimiento y reduce costes.</em></div>
+<p><b>Diferencia importante con <code class="ic">generateContent</code>:</b> el caching explícito (crear y referenciar manualmente un objeto de caché con un TTL definido por ti) es una función de la API <code class="ic">generateContent</code>, y la documentación aclara expresamente que en la Interactions API no está disponible de esa forma: <em>Explicit caching: nótese que el caching implícito del lado servidor sí está disponible en la Interactions API vía previous_interaction_id</em> (es decir, el caching explícito en sí queda listado entre las funciones de <code class="ic">generateContent</code> aún no trasladadas a la Interactions API).</p>
+<div class="co co-example"><span class="co-t">✅ EN LA PRÁCTICA</span>Para maximizar el aprovechamiento del cacheo con Gemini 3.7 Flash y la Interactions API: usa conversaciones <b>stateful</b> (<code class="ic">previous_interaction_id</code>) en lugar de reenviar todo el historial manualmente en cada turno.</div>
+</div>
+
+<div class="card">
+<h3>3️⃣4️⃣ Thinking / razonamiento en profundidad</h3>
+<p>Este capítulo amplía el capítulo 14 con los aspectos de representación interna, resúmenes y firmas de pensamiento.</p>
+<h4>34.1 · Cómo se representa el pensamiento en la Interactions API</h4>
+<p><em>Cuando usas un modelo de razonamiento, Gemini razona internamente antes de responder. La Interactions API expone este razonamiento mediante pasos <code class="ic">thought</code>, pasos dedicados que aparecen cronológicamente junto a llamadas a función, entradas de usuario o salidas del modelo en el array <code class="ic">steps</code></em>.</p>
+<p>Cada paso <code class="ic">thought</code> contiene dos campos:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Campo</th><th>Obligatorio</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code class="ic">signature</code></td><td><b>Sí</b></td><td>Una representación cifrada del estado de razonamiento interno del modelo. Siempre presente, incluso cuando el modelo realiza un razonamiento mínimo.</td></tr>
+<tr><td><code class="ic">summary</code></td><td>No</td><td>Un array de contenido (texto y/o imágenes) que resume el razonamiento. Puede estar vacío dependiendo de la configuración <code class="ic">thinking_summaries</code>, de si el modelo razonó lo suficiente, o del tipo de contenido.</td></tr>
+</tbody></table></div>
+<div class="co co-info"><span class="co-t">ℹ️ DIFERENCIA DOCUMENTADA FRENTE A generateContent</span><em>En la API generateContent no hay bloques de pensamiento dedicados; por eso, las firmas son metadatos que pueden adjuntarse a cualquier parte, como dentro de las partes functionCall o la parte final de una respuesta. En la Interactions API, los pensamientos son una representación de primera clase como pasos thought dedicados; por eso las firmas se limitan exclusivamente a dos ubicaciones conocidas: pasos thought, o pasos de herramientas integradas (como google_search_call/google_search_result). Nunca aparecen en entradas de usuario, salidas del modelo o llamadas a función estándar.</em></div>
+<h4>34.2 · Resúmenes de razonamiento (thinking_summaries)</h4>
+<p>Por defecto solo se devuelve la salida final. Para activar los resúmenes:</p>
+<div class="codebox" data-lang="python"><pre>interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="What is the sum of the first 50 prime numbers?",
+    generation_config={
+        "thinking_summaries": "auto"
+    }
+)
+
+for step in interaction.steps:
+    if step.type == "thought":
+        print("Thought summary:")
+        if step.summary:
+            for content_block in step.summary:
+                if content_block.type == "text":
+                    print(content_block.text)
+    elif step.type == "model_output":
+        for content_block in step.content:
+            if content_block.type == "text":
+                print("Answer:")
+                print(content_block.text)</pre></div>
+<div class="co co-warn"><span class="co-t">⚠️ CASOS SIN RESUMEN</span>Casos en los que un bloque <code class="ic">thought</code> puede tener solo <code class="ic">signature</code>, sin <code class="ic">summary</code>:
+<ul class="dot" style="margin-bottom:0">
+<li>Peticiones simples, donde el modelo no razonó lo suficiente como para generar un resumen.</li>
+<li><code class="ic">thinking_summaries: "none"</code>, donde los resúmenes están explícitamente desactivados.</li>
+<li>Ciertos tipos de contenido de pensamiento, como imágenes, pueden no tener resúmenes de texto.</li>
+</ul>
+Tu código siempre debe manejar bloques <code class="ic">thought</code> donde <code class="ic">summary</code> esté vacío o ausente.</div>
+<h4>34.3 · Streaming con thinking</h4>
+<p>Al hacer streaming, los bloques de pensamiento llegan mediante dos tipos de delta distintos:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tipo de delta</th><th>Contiene</th><th>Cuándo se envía</th></tr></thead>
+<tbody>
+<tr><td><code class="ic">thought_summary</code></td><td>Contenido de resumen en texto o imagen</td><td>Uno o más deltas con resumen incremental</td></tr>
+<tr><td><code class="ic">thought_signature</code></td><td>La firma criptográfica</td><td>El último delta antes de <code class="ic">step.stop</code></td></tr>
+</tbody></table></div>
+<h4>34.4 · Firmas de pensamiento: modo stateful vs stateless</h4>
+<div class="grid g2">
+<div class="mini-card">
+<h5>Modo stateful <span class="badge b-green">recomendado</span></h5>
+<p><em>Por defecto, cuando usas la Interactions API en modo stateful (fijando <code class="ic">store: true</code> y pasando <code class="ic">previous_interaction_id</code> en turnos posteriores), el servidor gestiona automáticamente el estado de la conversación, incluidos todos los bloques y firmas de pensamiento. En este modo, no necesitas hacer nada respecto a las firmas: se gestionan enteramente en el servidor.</em></p>
+</div>
+<div class="mini-card">
+<h5>Modo stateless <span class="badge b-red">responsabilidad tuya</span></h5>
+<p><em>Si gestionas tú mismo el estado de la conversación (modo stateless) y pasas el historial completo de entradas y salidas en cada petición: <b>DEBES</b> reenviar siempre todos los bloques thought exactamente como fueron recibidos del modelo. <b>NO</b> debes eliminar ni modificar bloques de pensamiento del historial, ya que contienen las firmas requeridas para que el modelo continúe su razonamiento. Al cambiar de modelo dentro de una sesión, debes seguir reenviando los bloques de pensamiento del modelo anterior; el backend gestiona la compatibilidad.</em></p>
+</div>
+</div>
+<div class="co co-warn"><span class="co-t">⚠️ NOTA SOBRE HERRAMIENTAS INTEGRADAS</span><em>Las herramientas integradas como Google Search pueden llevar sus propias firmas distintas en los bloques de llamada/resultado. En modo stateless, también debes reenviar estas firmas de resultado de herramienta en turnos posteriores.</em></div>
+<h4>34.5 · Precio del thinking</h4>
+<div class="co co-warn"><span class="co-t">⚠️ FACTURACIÓN</span><em>Cuando el thinking está activado, el precio de la respuesta es la suma de los tokens de salida y los tokens de pensamiento. Puedes obtener el número total de tokens de pensamiento generados desde el campo <code class="ic">total_thought_tokens</code>.</em><br><br><em>Los modelos de razonamiento generan pensamientos completos para mejorar la calidad de la respuesta final, y luego emiten resúmenes para dar información sobre el proceso de pensamiento. <b>El precio se basa en los tokens de pensamiento completos que el modelo necesita generar, aunque de la API solo salga el resumen.</b></em></div>
+<div class="codebox" data-lang="python"><pre>print("Thoughts tokens:", interaction.usage.total_thought_tokens)
+print("Output tokens:", interaction.usage.total_output_tokens)</pre></div>
+<h4>34.6 · Buenas prácticas de thinking</h4>
+<ul class="dot">
+<li><b>Review reasoning:</b> analiza los resúmenes de pensamiento para entender fallos y mejorar prompts.</li>
+<li><b>Control thinking budget:</b> pide al modelo que piense menos para salidas largas y ahorrar tokens.</li>
+<li><b>Simple tasks:</b> usa thinking bajo (low/minimal donde esté soportado) para recuperación de hechos o clasificación.</li>
+<li><b>Moderate tasks:</b> usa el thinking por defecto para comparar conceptos o razonamiento creativo.</li>
+<li><b>Complex tasks:</b> usa el thinking máximo para programación avanzada, matemáticas o planificación multi-paso.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ AVANZADO (35-36) ============ -->
+<section id="sec-avanzado" class="section">
+<div class="sec-head"><span class="sec-chip">🚀 Capítulos 35 – 36</span><h2>Background y Agentes gestionados</h2><p class="sub">Ejecución en segundo plano para tareas largas y agentes gestionados por Google (Antigravity, Deep Research).</p></div>
+
+<div class="card">
+<h3>3️⃣5️⃣ Ejecución en segundo plano (background)</h3>
+<p>Para tareas largas, puedes ejecutar la interacción de forma asíncrona con <code class="ic">background=True</code> y sondear el resultado con <code class="ic">interactions.get()</code>.</p>
+<div class="codebox" data-lang="python"><pre>import time
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="Write a detailed analysis of the impact of artificial intelligence on modern healthcare.",
+    background=True,
+)
+
+print(f"Started background task: {interaction.id}")
+print(f"Status: {interaction.status}")
+
+# Poll for completion
+while True:
+    result = client.interactions.get(interaction.id)
+    print(f"Status: {result.status}")
+    if result.status == "completed":
+        print(f"\nResult:\n{result.output_text}")
+        break
+    elif result.status == "failed":
+        print(f"Failed: {result.error}")
+        break
+    time.sleep(5)</pre></div>
+<p class="mut">Este ejemplo reproduce el snippet oficial "Run tasks in the background" de la guía "Getting started".</p>
+<div class="co co-error"><span class="co-t">⛔ RESTRICCIÓN DOCUMENTADA</span><code class="ic">store=false</code> es incompatible con la ejecución en segundo plano — según la documentación de retención de datos, <em>store=false es incompatible con la ejecución en segundo plano y evita usar previous_interaction_id para turnos posteriores</em> —, por lo que para usar <code class="ic">background=True</code> necesitas dejar <code class="ic">store</code> en su valor por defecto (<code class="ic">true</code>).</div>
+</div>
+
+<div class="card">
+<h3>3️⃣6️⃣ Agentes gestionados</h3>
+<p>Además de modelos "puros", la Interactions API permite invocar <b>agentes gestionados por Google</b> (como Antigravity o Deep Research) pasando <code class="ic">agent</code> en lugar de <code class="ic">model</code>, y <code class="ic">environment="remote"</code> cuando el agente necesita un entorno de ejecución remoto (sandbox con acceso a herramientas como ejecución de código y gestión de archivos).</p>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    agent="antigravity-preview-05-2026",
+    input="Write a Python script that generates the first 20 Fibonacci numbers and saves them to fibonacci.txt. Then read the file and print its contents.",
+    environment="remote",
+)
+
+print(f"Environment: {interaction.environment_id}")
+print(interaction.output_text)</pre></div>
+<p>Tabla oficial (extracto) de modelos y agentes soportados por la Interactions API:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Nombre</th><th>Tipo</th><th>Identificador</th></tr></thead>
+<tbody>
+<tr><td>Gemini 3.7 Flash</td><td><span class="badge b-cyan">Model</span></td><td><code class="ic">gemini-3.7-flash</code></td></tr>
+<tr><td>Deep Research Preview</td><td><span class="badge b-purple">Agent</span></td><td><code class="ic">deep-research-preview-04-2026</code></td></tr>
+<tr><td>Antigravity Preview</td><td><span class="badge b-purple">Agent</span></td><td><code class="ic">antigravity-preview-05-2026</code></td></tr>
+</tbody></table></div>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span>Según la documentación de novedades de Gemini 3.7 Flash: <em>debido a su mejor rendimiento y razonamiento, Gemini 3.7 Flash es ahora el nuevo modelo por defecto que impulsa al agente Antigravity en Gemini Managed Agents y en Google Antigravity SDK</em>.</div>
+</div>
+</section>
+
+<!-- ============ PRODUCCION (37-39) ============ -->
+<section id="sec-produccion" class="section">
+<div class="sec-head"><span class="sec-chip">🛡️ Capítulos 37 – 39</span><h2>Errores, seguridad y API keys en producción</h2><p class="sub">Gestión de errores, limitaciones de seguridad y gestión profesional de API keys.</p></div>
+
+<div class="card">
+<h3>3️⃣7️⃣ Gestión de errores</h3>
+<h4>Casos de estado documentados en el recurso Interaction</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Estado</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><span class="badge b-green">completed</span></td><td>La interacción terminó con éxito; <code class="ic">output_text</code> (u otras propiedades de conveniencia) contienen el resultado.</td></tr>
+<tr><td><span class="badge b-cyan">in_progress</span></td><td>En curso (típico al iniciar una tarea en segundo plano).</td></tr>
+<tr><td><span class="badge b-amber">requires_action</span></td><td><em>Durante el Turno 1, el modelo devuelve una respuesta con status requires_action y el paso function_call</em> — tu aplicación debe ejecutar la función solicitada y devolver el resultado en un turno posterior.</td></tr>
+<tr><td><span class="badge b-red">failed</span></td><td>La tarea falló; el objeto expone un campo <code class="ic">error</code> con el detalle (ver el ejemplo de sondeo en segundo plano, capítulo 35).</td></tr>
+</tbody></table></div>
+<h4>Errores específicos documentados en function calling</h4>
+<p>Un error concreto y documentado es <code class="ic">Malformed_Function_Call</code>, que puede aparecer cuando el prompt exige texto estructurado justo antes de una llamada a herramienta (ver la solución en el capítulo 26.14).</p>
+<div class="co co-warn"><span class="co-t">⚠️ ERRORES NO VERIFICADOS EN ESTA SESIÓN</span>La documentación oficial dedica páginas específicas a la lista completa de códigos de error HTTP y su significado (<code class="ic">ai.google.dev/gemini-api/docs/api-errors</code>) y a una guía general de troubleshooting (<code class="ic">ai.google.dev/gemini-api/docs/troubleshooting</code>). El contenido detallado de esas páginas (por ejemplo, la tabla completa de códigos 4xx/5xx) no formó parte de las páginas verificadas en esta sesión de investigación, por lo que no se reproduce aquí para evitar inventar información; consúltalas directamente para una lista exhaustiva de errores.</div>
+</div>
+
+<div class="card">
+<h3>3️⃣8️⃣ Seguridad</h3>
+<h4>38.1 · Custom safety settings — limitación documentada</h4>
+<p>Un punto crítico para quien migra desde <code class="ic">generateContent</code>: la configuración de seguridad personalizada (<code class="ic">safety_settings</code>) no está disponible en la Interactions API:</p>
+<div class="co co-error"><span class="co-t">⛔ LIMITACIÓN</span><em>Safety settings: la configuración de seguridad personalizada no está soportada en la Interactions API.</em> Si tu aplicación depende de ajustar umbrales de seguridad personalizados por categoría de daño, actualmente eso requiere usar la API <code class="ic">generateContent</code>. La documentación oficial dedica una guía específica ("Safety settings", <code class="ic">ai.google.dev/gemini-api/docs/safety-settings</code>) para el detalle de esa funcionalidad en <code class="ic">generateContent</code>, no verificada en profundidad en esta sesión.</div>
+<h4>38.2 · Seguridad de la API key</h4>
+<p>Ya cubierto en detalle en el capítulo 6: no expongas claves en código cliente, usa variables de entorno o un gestor de secretos, y migra a claves de autorización (auth keys) antes de septiembre de 2026 (ver capítulo 39).</p>
+</div>
+
+<div class="card">
+<h3>3️⃣9️⃣ Gestión de API keys en producción</h3>
+<h4>39.1 · Buenas prácticas de gestión de secretos</h4>
+<div class="grid g3">
+<div class="mini-card"><h5>🌱 Environment variables</h5><p>Lee las claves desde variables de entorno en lugar de archivos de configuración.</p></div>
+<div class="mini-card"><h5>🔐 Secret Manager</h5><p>Para producción, guarda tus claves en un almacén de secretos seguro como Google Cloud Secret Manager.</p></div>
+<div class="mini-card"><h5>💸 Billing alerts</h5><p>Configura alertas de facturación en Google Cloud Console para que te avisen si el uso o el coste se dispara.</p></div>
+</div>
+<h4>39.2 · Protocolo ante una fuga de clave</h4>
+<ol class="steps">
+<li><b>Generar una clave nueva:</b> crea una clave de reemplazo en Google AI Studio o en Cloud Console.</li>
+<li><b>Actualizar tu aplicación:</b> despliega tu código usando la nueva clave.</li>
+<li><b>Deshabilitar o eliminar la clave comprometida:</b> deshabilita la clave filtrada en Cloud Console una vez verificada la nueva clave. No borres la clave antigua hasta que la nueva esté totalmente activa, para evitar caídas de la aplicación.</li>
+<li><b>Auditar el uso:</b> revisa los registros de facturación y el uso de la API en Google Cloud Console para identificar actividad no autorizada.</li>
+</ol>
+<h4>39.3 · Restricción de claves por origen</h4>
+<p><em>Las restricciones de origen limitan qué direcciones IP, sitios web o aplicaciones pueden usar tu clave</em>, configurable desde la página de credenciales de Google Cloud Console.</p>
+<h4>39.4 · Migración a claves de autorización antes de septiembre de 2026</h4>
+<ol class="steps">
+<li>Ve a la página de API Keys de AI Studio.</li>
+<li>Revisa la columna <b>Key Type</b> para identificar claves listadas como Standard.</li>
+<li>Haz clic en <b>Create API key</b> para generar una nueva clave (todas las claves nuevas creadas en AI Studio se crean automáticamente como auth keys).</li>
+<li>Copia la nueva clave de autorización.</li>
+<li>Actualiza el código de tu aplicación, variables de entorno y configuraciones de despliegue para usar la nueva clave.</li>
+<li>Prueba tu aplicación para confirmar que funciona correctamente con la nueva clave.</li>
+<li>Una vez verificado, elimina o revoca tu clave antigua para prevenir un mal uso.</li>
+</ol>
+<h4>39.5 · Nivel de pago (paid tier)</h4>
+<div class="co co-info"><span class="co-t">ℹ️ INFO</span><em>Actualizar al nivel de pago aumenta tus límites de tasa y requiere configurar Cloud Billing... sigue el diálogo de Cloud Billing para crear o vincular una cuenta de facturación, añadir un método de pago, y prepagar un mínimo de 10 $ (o equivalente en tu moneda) en créditos de pago.</em></div>
+</div>
+</section>
+
+<!-- ============ EJEMPLOS Y AGENTES (40-41) ============ -->
+<section id="sec-ejemplos" class="section">
+<div class="sec-head"><span class="sec-chip">💼 Capítulos 40 – 41</span><h2>Aplicaciones de ejemplo y agentes propios</h2><p class="sub">Chatbot con streaming, asistente multi-tool y el patrón para construir tus propios agentes.</p></div>
+
+<div class="card">
+<h3>4️⃣0️⃣ Aplicaciones Python de ejemplo</h3>
+<p>Dos ejemplos que combinan varios capítulos anteriores, construidos exclusivamente con patrones ya verificados en este tutorial (no se introducen parámetros nuevos no documentados).</p>
+<h4>40.1 · Chatbot de consola con historial stateful y streaming</h4>
+<div class="codebox" data-lang="python"><pre>from google import genai
+
+client = genai.Client()
+
+print("Chat con Gemini 3.7 Flash (escribe 'salir' para terminar)\n")
+
+previous_id = None
+while True:
+    user_text = input("Tú: ")
+    if user_text.strip().lower() == "salir":
+        break
+
+    stream = client.interactions.create(
+        model="gemini-3.7-flash",
+        input=user_text,
+        previous_interaction_id=previous_id,
+        generation_config={"thinking_level": "low"},
+        stream=True,
+    )
+
+    print("Gemini: ", end="", flush=True)
+    last_interaction_id = None
+    for event in stream:
+        if event.event_type == "step.delta" and event.delta.type == "text":
+            print(event.delta.text, end="", flush=True)
+        if event.event_type == "interaction.completed":
+            last_interaction_id = event.interaction.id
+    print()
+
+    previous_id = last_interaction_id</pre></div>
+<div class="co co-info"><span class="co-t">ℹ️ NOTA</span>Como se explicó en el capítulo 15, si quisieras aplicar una <code class="ic">system_instruction</code> fija a lo largo de todo el chat, debes volver a pasarla en cada llamada dentro del bucle, ya que es un parámetro de alcance por interacción.</div>
+<h4>40.2 · Asistente con búsqueda web y function calling combinados</h4>
+<div class="codebox" data-lang="python"><pre>import json
+from google import genai
+
+client = genai.Client()
+
+get_weather = {
+    "type": "function",
+    "name": "get_weather",
+    "description": "Gets the weather for a requested city.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "city": {
+                "type": "string",
+                "description": "The city and state, e.g. Utqiaġvik, Alaska",
+            },
+        },
+        "required": ["city"],
+    },
+}
+
+tools = [
+    {"type": "google_search"},
+    get_weather
+]
+
+interaction = client.interactions.create(
+    model="gemini-3.7-flash",
+    input="What is the northernmost city in the United States? What's the weather like there today?",
+    tools=tools
+)
+
+for step in interaction.steps:
+    if step.type == "function_call":
+        print(f"Function call: {step.name} (ID: {step.id})")
+        result = {"response": "Very cold. 22 degrees Fahrenheit."}
+        interaction_2 = client.interactions.create(
+            model="gemini-3.7-flash",
+            previous_interaction_id=interaction.id,
+            tools=tools,
+            input=[{
+                "type": "function_result",
+                "name": step.name,
+                "call_id": step.id,
+                "result": [{"type": "text", "text": json.dumps(result)}]
+            }]
+        )
+        print(interaction_2.output_text)</pre></div>
+<p class="mut">Este ejemplo reproduce el patrón oficial "Multi-tool use" de la guía de function calling, mostrando cómo combinar <code class="ic">google_search</code> (herramienta integrada) con una función propia (<code class="ic">get_weather</code>) en la misma conversación.</p>
+</div>
+
+<div class="card">
+<h3>4️⃣1️⃣ Construcción de agentes propios</h3>
+<p>Más allá de invocar agentes gestionados por Google (capítulo 36), la documentación oficial dedica una guía específica a la construcción de agentes personalizados (<code class="ic">ai.google.dev/gemini-api/docs/custom-agents</code>), enlazada desde la sección "Agents" de la navegación oficial junto con guías de entornos (<code class="ic">agent-environment</code>) y hooks (<code class="ic">agent-hooks</code>). El contenido detallado de esas guías (cómo definir instrucciones propias, skills y fuentes de datos para un agente propio) no formó parte de las páginas verificadas en profundidad en esta sesión.</p>
+<p>Lo que sí se puede afirmar con la información verificada es el patrón arquitectónico general: un agente, desde el punto de vista de la Interactions API, es un recurso invocable con el mismo método <code class="ic">interactions.create(...)</code> que un modelo, sustituyendo el parámetro <code class="ic">model</code> por <code class="ic">agent</code>, y opcionalmente ejecutándose en un entorno remoto (<code class="ic">environment="remote"</code>) con acceso a herramientas como ejecución de código y gestión de archivos, tal como muestra el ejemplo del capítulo 36.</p>
+<h4>Patrón recomendado para orquestación agéntica manual (Gemini 3.7 Flash como "cerebro")</h4>
+<ul class="dot">
+<li><b>Function calling</b> (capítulo 26) para dar acciones concretas al modelo.</li>
+<li><code class="ic">thinking_level: "high"</code> (capítulo 14) para maximizar la capacidad de planificación multi-paso en tareas complejas.</li>
+<li><b>Conversación stateful</b> (<code class="ic">previous_interaction_id</code>, capítulo 16) para mantener el contexto entre iteraciones del bucle agente/herramienta.</li>
+<li><code class="ic">tool_choice</code> (capítulo 26.7) para forzar o restringir qué herramientas puede usar el modelo en cada paso del bucle.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ ARQUITECTURA (42-43) ============ -->
+<section id="sec-arquitectura" class="section">
+<div class="sec-head"><span class="sec-chip">📐 Capítulos 42 – 43</span><h2>Optimización y arquitectura profesional</h2><p class="sub">Costes, latencia, contexto y recomendaciones para producción.</p></div>
+
+<div class="card">
+<h3>4️⃣2️⃣ Optimización de costes, latencia y contexto</h3>
+<p>Recomendaciones extraídas de la documentación oficial verificada:</p>
+<ol class="steps">
+<li>Ajusta <code class="ic">thinking_level</code> a la tarea (capítulo 14): usa <code class="ic">low</code> para tareas simples y sensibles a la latencia, y resérvate <code class="ic">high</code> para razonamiento complejo, dado que <em>un mayor nivel de pensamiento implica mayor consumo de tokens y coste</em>.</li>
+<li>Aprovecha el caching implícito usando conversaciones stateful con <code class="ic">previous_interaction_id</code> en lugar de reenviar todo el historial manualmente: <em>esto permite al sistema aprovechar más fácilmente el cacheo implícito del historial de la conversación, lo que mejora el rendimiento y reduce costes</em> (capítulos 16 y 33).</li>
+<li>Controla el número de herramientas activas: la propia documentación de function calling recomienda <em>mantener el conjunto activo en 10-20 herramientas como máximo</em>, lo que además de mejorar la fiabilidad reduce el overhead de tokens de las declaraciones de herramientas en cada petición.</li>
+<li>Revisa <code class="ic">usage.total_thought_tokens</code> y <code class="ic">usage.total_output_tokens</code> (capítulo 34.5) para monitorizar cuánto del gasto proviene del razonamiento interno frente a la respuesta final, y ajustar <code class="ic">thinking_level</code> o el prompt en consecuencia.</li>
+<li>Aprovecha las opciones de consumo alternativas que la ficha técnica marca como soportadas para Gemini 3.7 Flash: <em>Batch API, Flex inference y Priority inference</em>, pensadas para escenarios de coste/latencia distintos al de peticiones síncronas estándar (batch para grandes volúmenes no urgentes, priority inference para SLA de baja latencia). El detalle operativo de cada una se documenta en sus guías oficiales dedicadas (<code class="ic">ai.google.dev/gemini-api/docs/batch-api</code>, <code class="ic">flex-inference</code>, <code class="ic">priority-inference</code>), no verificadas en profundidad en esta sesión.</li>
+<li>Ten en cuenta la fecha límite del precio introductorio: <em>el precio introductorio expira el 31 de diciembre de 2026; a partir de esa fecha se aplicarán 1,50 $/1M de tokens de entrada y 7,50 $/1M de tokens de salida</em> — planifica el presupuesto de tu aplicación en producción considerando ese cambio de precio.</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>4️⃣3️⃣ Arquitectura profesional</h3>
+<p>Recomendaciones para llevar una integración con Gemini 3.7 Flash a producción, basadas en lo documentado en este tutorial:</p>
+<ol class="steps">
+<li><b>Nunca llames a la API directamente desde el cliente</b> (navegador o app móvil): como recuerda la documentación de seguridad, <em>no codifiques directamente las claves API en apps web o móviles... para asegurar apps del lado cliente, ejecuta un servidor proxy backend que haga las llamadas reales a la API</em>. Tu backend en Python (o el lenguaje que uses) debe ser el único que posea la API key.</li>
+<li><b>Separa configuración de secretos:</b> usa variables de entorno en desarrollo y un gestor de secretos (por ejemplo, Google Cloud Secret Manager) en producción, como indica la documentación (capítulo 39.1).</li>
+<li><b>Decide conscientemente entre modo stateful y stateless</b> según tu necesidad de auditoría/retención (capítulo 11, "Data storage and retention") y tu presupuesto de coste (aprovechamiento de caché implícito, capítulo 33).</li>
+<li><b>Diseña tu bucle de function calling para ser idempotente</b> y con manejo de errores explícito antes de ejecutar cualquier función solicitada por el modelo — la documentación insiste en <em>validar las llamadas a función antes de ejecutarlas</em> e <em>implementar un manejo de errores robusto</em>.</li>
+<li>Usa <code class="ic">background=True</code> para tareas largas en vez de mantener conexiones síncronas abiertas indefinidamente (capítulo 35), y sondea el estado con <code class="ic">interactions.get()</code>.</li>
+<li><b>Monitoriza uso y coste</b> con las alertas de facturación de Google Cloud Console (capítulo 39.1) y revisando <code class="ic">interaction.usage</code> en cada respuesta.</li>
+<li>Ten un <b>plan de migración de claves antes de la fecha límite de septiembre de 2026</b> (capítulo 39.4) para evitar interrupciones de servicio.</li>
+</ol>
+</div>
+</section>
+
+<!-- ============ TROUBLESHOOTING (44) ============ -->
+<section id="sec-troubleshooting" class="section">
+<div class="sec-head"><span class="sec-chip">🚨 Capítulo 44</span><h2>Troubleshooting</h2><p class="sub">Organizado por síntoma, usando únicamente información verificada en esta sesión. Pulsa cada caso para expandirlo.</p></div>
+
+<div class="acc">
+<button type="button" class="acc-head">🔑 La API key no funciona / peticiones rechazadas <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p><b>Causas posibles:</b></p>
+<ul class="dot">
+<li>Estás usando una clave Standard sin restricciones: la documentación indica que <em>la Gemini API rechaza peticiones de claves estándar sin restricciones</em>.</li>
+<li>Tu clave es de tipo Standard y ya ha pasado (o está próxima a) la fecha de corte de septiembre de 2026, tras la cual <em>la Gemini API rechazará peticiones de claves Standard</em>.</li>
+<li>Tu clave figura como dormida y bloqueada: <em>desde el 7 de mayo de 2026, la Gemini API bloquea claves API sin restricciones que han estado inactivas durante un periodo prolongado</em>.</li>
+</ul>
+<p><b>Solución:</b> genera una nueva clave desde AI Studio (se crea automáticamente como auth key), o restringe explícitamente tu clave Standard a la Gemini API siguiendo los pasos del capítulo 39.4/6.</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">🚫 No tengo permiso para crear una API key <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>Según la documentación: <em>si el botón "Create API key" está deshabilitado y muestra el mensaje "You do not have permission to create a key in this project", te faltan los permisos IAM requeridos</em>.</p>
+<p>Pide a tu administrador de Google Cloud un rol con los permisos <code class="ic">resourcemanager.projects.get</code>, <code class="ic">apikeys.keys.create</code>, <code class="ic">serviceusage.services.enable</code>, <code class="ic">iam.serviceAccounts.create</code> e <code class="ic">iam.serviceAccountApiKeyBindings.create</code> (por ejemplo, el rol <b>"Project Editor"</b>).</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">🧩 Error: Malformed_Function_Call <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>Ver capítulo 26.14: reemplaza el requisito de texto estructurado previo a la llamada de herramienta por una función dedicada <code class="ic">update()</code>, o instruye al modelo a usar encabezados Markdown en lugar de XML/JSON en crudo antes de la llamada.</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">🧠 El modelo no recuerda el system_instruction en el segundo turno <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>No es un error, es el comportamiento documentado: <code class="ic">system_instruction</code>, <code class="ic">tools</code> y <code class="ic">generation_config</code> tienen alcance por interacción y deben reenviarse en cada turno; solo el historial de mensajes se preserva automáticamente vía <code class="ic">previous_interaction_id</code> (capítulo 15).</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">⏳ background=True no funciona junto con store=False <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>Comportamiento documentado, no un bug: <em>store=false es incompatible con la ejecución en segundo plano y evita usar previous_interaction_id para turnos posteriores</em> (capítulo 35).</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">🛡️ Necesito safety_settings personalizados y no funcionan en la Interactions API <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>Comportamiento documentado: <em>la configuración de seguridad personalizada no está soportada en la Interactions API</em>. Usa <code class="ic">generateContent</code> para ese caso de uso concreto (capítulo 38.1).</p>
+</div></div></div>
+
+<div class="acc">
+<button type="button" class="acc-head">📏 Error o demasiados tokens / contexto excedido <span class="acc-ico">+</span></button>
+<div class="acc-panel"><div class="acc-body">
+<p>La documentación oficial no especifica en las páginas verificadas en esta sesión el mensaje de error exacto para un exceso de contexto; lo que sí está verificado es el límite: <b>1.048.576 tokens de entrada y 65.536 tokens de salida</b> para <code class="ic">gemini-3.7-flash</code>.</p>
+<p>Si sospechas que tu error se debe a exceso de tokens, reduce el tamaño del prompt/historial o aprovecha el modo stateful con caching implícito para no tener que reenviar todo el contexto manualmente.</p>
+</div></div></div>
+</section>
+
+<!-- ============ CHECKLIST (45-46) ============ -->
+<section id="sec-checklist" class="section">
+<div class="sec-head"><span class="sec-chip">✅ Capítulos 45 – 46</span><h2>Buenas prácticas y checklist profesional</h2><p class="sub">Consolidado de recomendaciones oficiales y checklist interactivo para tu proyecto.</p></div>
+
+<div class="card">
+<h3>4️⃣5️⃣ Buenas prácticas</h3>
+<p>Consolidado de recomendaciones oficiales ya citadas a lo largo del tutorial:</p>
+<ol class="steps">
+<li>Usa Interactions API para proyectos nuevos, no <code class="ic">generateContent</code> (capítulo 11).</li>
+<li>Prefiere conversaciones stateful (<code class="ic">previous_interaction_id</code>) salvo que tengas una razón concreta (privacidad, auditoría propia) para operar en stateless.</li>
+<li>Reenvía siempre <code class="ic">system_instruction</code>, <code class="ic">tools</code> y <code class="ic">generation_config</code> en cada turno si necesitas que se mantengan (capítulo 15).</li>
+<li>Nunca elimines ni modifiques bloques <code class="ic">thought</code> al gestionar historial en modo stateless (capítulo 34.4).</li>
+<li>Ajusta <code class="ic">thinking_level</code> a la complejidad real de la tarea, no dejes siempre <code class="ic">high</code> "por si acaso" (capítulos 14 y 42).</li>
+<li>Elimina <code class="ic">temperature</code>, <code class="ic">top_p</code>, <code class="ic">top_k</code> y <code class="ic">candidate_count</code> de tu configuración si migras desde modelos anteriores a Gemini 3.x (capítulo 13).</li>
+<li>Valida y maneja errores en cada llamada a función antes de ejecutarla (capítulo 26.12).</li>
+<li>No expongas tu API key en el cliente; usa un backend proxy (capítulos 6 y 43).</li>
+<li>Migra a claves de autorización antes de septiembre de 2026 (capítulo 39.4).</li>
+<li>Verifica siempre la documentación oficial vigente antes de asumir un comportamiento no confirmado en este tutorial; Gemini y su API evolucionan con frecuencia.</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>4️⃣6️⃣ Checklist profesional — Gemini 3.7 Flash + Python</h3>
+<p class="mut">Marca cada punto a medida que lo completes. El progreso se actualiza automáticamente.</p>
+<p><b id="chkCount">0 / 21 completados</b></p>
+<div class="chk-progress"><div id="chkBar"></div></div>
+<div id="chkList">
+<label class="chk-item"><input type="checkbox" class="chk"><span>Python instalado y verificado (<code class="ic">python --version</code>)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Entorno virtual creado y activado</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>SDK <code class="ic">google-genai</code> instalado (versión ≥ 2.3.0 para Interactions API)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>API key configurada como variable de entorno (<code class="ic">GEMINI_API_KEY</code>)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>API key de tipo auth key (no Standard sin restricciones)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Primera petición realizada con éxito (<code class="ic">interactions.create</code>)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Interactions API comprendida (frente a <code class="ic">generateContent</code>)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Respuesta (<code class="ic">Interaction</code>, <code class="ic">steps</code>, <code class="ic">status</code>, <code class="ic">usage</code>) comprendida</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Streaming implementado donde aporte valor de UX</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Multimodalidad probada (imagen, audio, vídeo o PDF según el caso de uso)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Structured outputs con Pydantic implementado donde se necesite JSON fiable</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Function calling implementado con validación y manejo de errores</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Tools integradas (Google Search, code execution, URL context, file search) evaluadas según necesidad</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Grounding con Google Search probado si la app requiere información actual</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span><code class="ic">thinking_level</code> ajustado por tipo de tarea</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Caching implícito aprovechado mediante modo stateful</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Manejo de errores (<code class="ic">status</code>, <code class="ic">requires_action</code>, <code class="ic">failed</code>) implementado</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span><code class="ic">system_instruction</code>/<code class="ic">tools</code>/<code class="ic">generation_config</code> reenviados en cada turno si es necesario</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Seguridad: clave nunca expuesta en cliente; backend proxy si aplica</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Arquitectura de producción revisada (secret manager, alertas de facturación, monitorización de <code class="ic">usage</code>)</span></label>
+<label class="chk-item"><input type="checkbox" class="chk"><span>Plan de migración a auth keys antes de septiembre de 2026</span></label>
+</div>
+</div>
+</section>
+
+<!-- ============ GLOSARIO (47) ============ -->
+<section id="sec-glosario" class="section">
+<div class="sec-head"><span class="sec-chip">📖 Capítulo 47</span><h2>Glosario</h2><p class="sub">Escribe para filtrar los términos en tiempo real.</p></div>
+<input type="text" id="glossSearch" placeholder="🔍 Buscar término... (ej: thinking, token, grounding)" aria-label="Buscar en el glosario">
+<div class="gloss-grid" id="glossGrid">
+<div class="gloss-item"><b>Gemini</b><p>Familia de modelos de IA multimodal de Google DeepMind.</p></div>
+<div class="gloss-item"><b>Gemini API</b><p>Interfaz de programación de Google para acceder a los modelos Gemini.</p></div>
+<div class="gloss-item"><b>Gemini 3.7 Flash</b><p>Modelo de la serie Gemini 3, identificador <code class="ic">gemini-3.7-flash</code>, optimizado para código y tareas agénticas.</p></div>
+<div class="gloss-item"><b>SDK</b><p>Biblioteca oficial que facilita el uso de la API desde un lenguaje de programación; en Python, <code class="ic">google-genai</code>.</p></div>
+<div class="gloss-item"><b>API key</b><p>Credencial que autentica tus peticiones a la Gemini API.</p></div>
+<div class="gloss-item"><b>Client</b><p>Objeto (<code class="ic">genai.Client()</code>) que centraliza la autenticación y expone los métodos de la API.</p></div>
+<div class="gloss-item"><b>Model</b><p>Identificador de un modelo Gemini concreto (por ejemplo, <code class="ic">gemini-3.7-flash</code>).</p></div>
+<div class="gloss-item"><b>Interaction</b><p>Recurso central de la Interactions API que representa un turno completo de conversación o tarea, con su historial de <code class="ic">steps</code>.</p></div>
+<div class="gloss-item"><b>Prompt</b><p>Entrada de texto (u otro contenido) que se envía al modelo.</p></div>
+<div class="gloss-item"><b>System instruction</b><p>Instrucción que guía el comportamiento general del modelo durante una interacción.</p></div>
+<div class="gloss-item"><b>Token</b><p>Unidad mínima de texto (o de otra modalidad) que el modelo procesa; determina límites de contexto y coste.</p></div>
+<div class="gloss-item"><b>Context (contexto)</b><p>Cantidad de tokens que el modelo puede tener en cuenta en una petición.</p></div>
+<div class="gloss-item"><b>Streaming</b><p>Envío incremental de la respuesta del modelo a medida que se genera, mediante Server-Sent Events.</p></div>
+<div class="gloss-item"><b>Multimodal</b><p>Capacidad de procesar (o generar) más de un tipo de contenido: texto, imagen, audio, vídeo, PDF.</p></div>
+<div class="gloss-item"><b>Structured output</b><p>Salida del modelo forzada a cumplir un esquema JSON definido por el desarrollador.</p></div>
+<div class="gloss-item"><b>JSON</b><p>Formato de datos usado para representar salidas estructuradas.</p></div>
+<div class="gloss-item"><b>Schema (esquema)</b><p>Definición formal de la forma que debe tener una salida JSON.</p></div>
+<div class="gloss-item"><b>Function calling</b><p>Mecanismo por el cual el modelo solicita la ejecución de una función definida por el desarrollador.</p></div>
+<div class="gloss-item"><b>Tool (herramienta)</b><p>Capacidad adicional que se ofrece al modelo dentro de una petición: una función propia, una herramienta integrada (Google Search, code execution, etc.) o un servidor MCP remoto.</p></div>
+<div class="gloss-item"><b>Grounding</b><p>Fundamentar la respuesta del modelo en una fuente externa verificable (por ejemplo, resultados de búsqueda).</p></div>
+<div class="gloss-item"><b>Search grounding</b><p>Grounding específicamente basado en Google Search.</p></div>
+<div class="gloss-item"><b>URL context</b><p>Herramienta que permite pasar URLs públicas para fundamentar la respuesta en su contenido.</p></div>
+<div class="gloss-item"><b>Code execution</b><p>Herramienta que permite al modelo escribir y ejecutar código en un entorno gestionado.</p></div>
+<div class="gloss-item"><b>Computer use</b><p>Herramienta (en Preview) que permite al modelo interactuar con una interfaz gráfica.</p></div>
+<div class="gloss-item"><b>Context caching</b><p>Reutilización de contexto previamente procesado para reducir coste y latencia; en la Interactions API, principalmente implícito, vía <code class="ic">previous_interaction_id</code>.</p></div>
+<div class="gloss-item"><b>Thinking</b><p>Proceso de razonamiento interno del modelo antes de generar la respuesta final.</p></div>
+<div class="gloss-item"><b>Thinking level</b><p>Parámetro (<code class="ic">low</code>, <code class="ic">medium</code>, <code class="ic">high</code>) que controla la intensidad del razonamiento interno.</p></div>
+<div class="gloss-item"><b>Thought signature</b><p>Representación cifrada del estado de razonamiento interno del modelo, necesaria para mantener la continuidad del razonamiento entre turnos.</p></div>
+<div class="gloss-item"><b>Agent (agente)</b><p>Recurso invocable (gestionado por Google o personalizado) capaz de ejecutar tareas complejas, a menudo con acceso a un entorno remoto y herramientas.</p></div>
+<div class="gloss-item"><b>API</b><p>Interfaz de programación de aplicaciones.</p></div>
+<div class="gloss-item"><b>Endpoint</b><p>URL concreta a la que se dirigen las peticiones (por ejemplo, <code class="ic">https://generativelanguage.googleapis.com/v1beta/interactions</code>).</p></div>
+<div class="gloss-item"><b>Rate limit</b><p>Límite de peticiones o tokens por unidad de tiempo que un proyecto puede consumir.</p></div>
+</div>
+</section>
+
+<!-- ============ REFERENCIAS (48) ============ -->
+<section id="sec-referencias" class="section">
+<div class="sec-head"><span class="sec-chip">🔗 Capítulo 48</span><h2>Referencias oficiales</h2><p class="sub">Fuentes oficiales de Google AI for Developers utilizadas en la elaboración de este tutorial.</p></div>
+<div class="card">
+<h3>Fuentes principales</h3>
+<ul class="dot">
+<li><b>Gemini API — Documentación general:</b> <a href="https://ai.google.dev/gemini-api/docs?hl=es-419" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs?hl=es-419</a></li>
+<li><b>Gemini 3.7 Flash — Ficha del modelo:</b> <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash</a></li>
+<li><b>What's new in Gemini 3.7 Flash (Latest model):</b> <a href="https://ai.google.dev/gemini-api/docs/latest-model" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/latest-model</a></li>
+<li><b>Interactions API — Overview:</b> <a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/interactions-overview</a></li>
+<li><b>Getting started (Interactions API, quickstart completo):</b> <a href="https://ai.google.dev/gemini-api/docs/get-started" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/get-started</a></li>
+<li><b>Gemini thinking:</b> <a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/thinking</a></li>
+<li><b>Function calling with the Gemini API:</b> <a href="https://ai.google.dev/gemini-api/docs/function-calling" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/function-calling</a></li>
+<li><b>Using Gemini API keys:</b> <a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/api-key</a></li>
+<li><b>Release notes / Changelog:</b> <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/changelog</a></li>
+</ul>
+</div>
+<div class="card">
+<h3>Guías oficiales mencionadas (no verificadas en profundidad en esta sesión)</h3>
+<p>Guías oficiales enlazadas desde la navegación de <code class="ic">ai.google.dev/gemini-api/docs</code>, mencionadas en este tutorial pero no verificadas en profundidad de contenido en esta sesión de investigación (se recomienda consultarlas directamente antes de un uso avanzado en producción):</p>
+<span class="chip">Structured output</span><span class="chip">Long context</span><span class="chip">Google Search</span><span class="chip">Google Maps grounding</span><span class="chip">Code execution</span><span class="chip">URL context</span><span class="chip">Computer use</span><span class="chip">File search</span><span class="chip">Context caching</span><span class="chip">Batch API</span><span class="chip">Flex inference</span><span class="chip">Priority inference</span><span class="chip">Migrate to Interactions API</span><span class="chip">Rate limits</span><span class="chip">Billing info</span><span class="chip">API troubleshooting</span><span class="chip">API errors</span><span class="chip">Safety settings</span><span class="chip">Deprecations</span><span class="chip">Libraries</span><span class="chip">Agents overview</span><span class="chip">Custom agents</span><span class="chip">Background execution</span>
+<div class="co co-info" style="margin-top:16px"><span class="co-t">ℹ️ FIN DEL TUTORIAL</span>Cómo usar la API de Gemini 3.7 Flash con Python — by Rubén Sbarsky.</div>
+</div>
+</section>
+
+<!-- ============ CREDITOS ============ -->
+<section id="sec-creditos" class="section">
+<div class="credit-card">
+<div class="svg-frame"><div class="svg-slot" id="creditsSvgSlot"></div></div>
+<h2>Cómo usar la API de Gemini 3.7 Flash con Python</h2>
+<p class="credit-author">👨‍💻 Rubén Sbarsky</p>
+<div class="dt-row" style="justify-content:center">
+<div class="dt-pill">📅 Fecha: <span>29/08/2026</span></div>
+<div class="dt-pill">🕒 Hora: <span>03:59:18</span></div>
+</div>
+<div class="card" style="display:inline-block;text-align:center;max-width:640px;margin-top:14px">
+<p style="margin:0">📚 Tutorial elaborado <b>solo con fines educativos y de divulgación</b>, basado exclusivamente en documentación oficial de Google AI for Developers.</p>
+</div>
+<p style="margin-top:20px;font-size:18px;color:var(--accent);font-style:italic">Fiat iustitia, ruat caelum.</p>
+</div>
+</section>
+</main>
+
+<button id="backToTop" aria-label="Volver arriba">↑</button>
+
+<footer>
+<p>📚 Tutorial solo con fines Educativos y Divulgación</p>
+<p>👨‍💻 Créditos: Rubén Sbarsky</p>
+<p>📅 FECHA: 29/08/2026 · Hora: 03:59:18</p>
+<p class="fi">Fiat iustitia, ruat caelum.</p>
+</footer>
+
+<!-- ============ SVG DE PORTADA (plantilla única, reutilizada en HOME y CRÉDITOS) ============ -->
+<template id="tplCover">
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animación: código Python viaja a la Gemini API y vuelve como una Interaction con pasos thought, function_call y model_output">
+<defs>
+<linearGradient id="cvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0e1a"/><stop offset=".5" stop-color="#0d1526"/><stop offset="1" stop-color="#0a0e1a"/></linearGradient>
+<radialGradient id="cvGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#00d4ff" stop-opacity=".5"/><stop offset=".55" stop-color="#00d4ff" stop-opacity=".1"/><stop offset="1" stop-color="#00d4ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cvHex" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3b4d"/><stop offset="1" stop-color="#2a1250"/></linearGradient>
+<linearGradient id="cvTitle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+<pattern id="cvGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16233f" stroke-width="1"/></pattern>
+<filter id="cvSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#cvBg)"/>
+<rect width="1600" height="900" fill="url(#cvGrid)" opacity=".5"/>
+<circle cx="800" cy="470" r="330" fill="url(#cvGlow)"/>
+<rect x="16" y="16" width="1568" height="868" rx="22" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+<path d="M30 76 V44 Q30 30 44 30 H76" fill="none" stroke="#00d4ff" stroke-width="3"/>
+<path d="M1524 30 H1556 Q1570 30 1570 44 V76" fill="none" stroke="#00d4ff" stroke-width="3"/>
+<path d="M1570 824 V856 Q1570 870 1556 870 H1524" fill="none" stroke="#a855f7" stroke-width="3"/>
+<path d="M76 870 H44 Q30 870 30 856 V824" fill="none" stroke="#a855f7" stroke-width="3"/>
+
+<rect x="520" y="40" width="560" height="38" rx="19" fill="rgba(0,212,255,.08)" stroke="rgba(0,212,255,.4)"/>
+<text x="800" y="65" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="15" letter-spacing="3" fill="#00d4ff" font-weight="700">TUTORIAL TÉCNICO INTERACTIVO · GEMINI API + PYTHON</text>
+<text x="800" y="138" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="64" font-weight="800" fill="url(#cvTitle)" filter="url(#cvSoft)">GEMINI 3.7 FLASH</text>
+<text x="800" y="180" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="20" fill="#8fb0d8">Cómo usar la API con Python · Interactions API · SDK google-genai</text>
+
+<!-- Tarjeta izquierda: código Python -->
+<rect x="70" y="250" width="400" height="430" rx="14" fill="#0f172a" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="98" cy="280" r="6" fill="#ef4444"/><circle cx="118" cy="280" r="6" fill="#f59e0b"/><circle cx="138" cy="280" r="6" fill="#22c55e"/>
+<text x="165" y="286" font-family="Consolas,monospace" font-size="15" fill="#8fa9c9">main.py</text>
+<line x1="70" y1="302" x2="470" y2="302" stroke="#1e3a5f" stroke-width="1.5"/>
+<g font-family="Consolas,monospace" font-size="18">
+<text x="95" y="340"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.033;0.055;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#a855f7">from </tspan><tspan fill="#e2ecf9">google </tspan><tspan fill="#a855f7">import </tspan><tspan fill="#00d4ff">genai</tspan></text>
+<text x="95" y="376"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.058;0.08;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#e2ecf9">client = genai.</tspan><tspan fill="#22c55e">Client</tspan><tspan fill="#e2ecf9">()</tspan></text>
+<text x="95" y="412"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.082;0.104;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#e2ecf9">interaction = client.</tspan></text>
+<text x="112" y="436"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.096;0.118;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#22c55e">interactions.create</tspan><tspan fill="#e2ecf9">(</tspan></text>
+<text x="112" y="472"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.107;0.129;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#e2ecf9">model=</tspan><tspan fill="#f59e0b">"gemini-3.7-flash"</tspan></text>
+<text x="112" y="508"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.131;0.153;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#e2ecf9">input=</tspan><tspan fill="#f59e0b">"Explain how AI works"</tspan></text>
+<text x="95" y="544"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.156;0.178;0.94;1" dur="9s" repeatCount="indefinite"/><tspan fill="#e2ecf9">)</tspan></text>
+</g>
+<rect class="caret" x="112" y="530" width="10" height="18" fill="#00d4ff"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.16;0.18;0.94;1" dur="9s" repeatCount="indefinite"/></rect>
+<rect x="95" y="580" width="265" height="36" rx="18" fill="rgba(34,197,94,.1)" stroke="rgba(34,197,94,.5)"/>
+<text x="227" y="603" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="14" fill="#22c55e" font-weight="700">SDK google-genai ≥ 2.3.0</text>
+<text x="270" y="655" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="12" letter-spacing="3" fill="#4b6a94">TU APLICACIÓN PYTHON</text>
+
+<!-- Núcleo: Gemini API -->
+<circle cx="800" cy="470" r="185" fill="url(#cvGlow)">
+<animate attributeName="r" values="175;200;175" dur="3s" repeatCount="indefinite"/>
+</circle>
+<circle cx="800" cy="470" r="150" fill="none" stroke="#00d4ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 10">
+<animateTransform attributeName="transform" type="rotate" from="0 800 470" to="360 800 470" dur="24s" repeatCount="indefinite"/>
+</circle>
+<circle cx="800" cy="470" r="118" fill="none" stroke="#a855f7" stroke-opacity=".4" stroke-width="2" stroke-dasharray="30 14">
+<animateTransform attributeName="transform" type="rotate" from="360 800 470" to="0 800 470" dur="18s" repeatCount="indefinite"/>
+</circle>
+<circle cx="800" cy="470" r="160" fill="none" stroke="#00d4ff" stroke-width="2" opacity="0">
+<animate attributeName="opacity" values="0;0;.9;0;0;.8;0;0" keyTimes="0;.30;.325;.36;.46;.485;.52;1" dur="9s" repeatCount="indefinite"/>
+</circle>
+<polygon points="888,470 844,546 756,546 712,470 756,394 844,394" fill="url(#cvHex)" stroke="#00d4ff" stroke-width="2.5">
+<animate attributeName="stroke-opacity" values="1;.5;1" dur="3s" repeatCount="indefinite"/>
+</polygon>
+<circle cx="800" cy="470" r="48" fill="#0a0e1a" stroke="#00d4ff" stroke-width="1.5"/>
+<g>
+<animateTransform attributeName="transform" type="rotate" from="0 800 470" to="360 800 470" dur="3.5s" repeatCount="indefinite"/>
+<circle cx="830" cy="470" r="5" fill="#ffffff" filter="url(#cvSoft)"/>
+</g>
+<circle cx="950" cy="470" r="6" fill="#00d4ff" filter="url(#cvSoft)">
+<animateMotion path="M0,0 A150,150 0 1 1 -0.1,0" dur="10s" repeatCount="indefinite"/>
+</circle>
+<circle cx="650" cy="470" r="5" fill="#a855f7" filter="url(#cvSoft)">
+<animateMotion path="M0,0 A150,150 0 1 0 0.1,0" dur="7s" repeatCount="indefinite"/>
+</circle>
+<text x="800" y="463" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="24" font-weight="800" fill="#e2f7ff" letter-spacing="2">GEMINI API</text>
+<text x="800" y="492" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#00d4ff">gemini-3.7-flash</text>
+<text x="800" y="640" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#4b6a94">generativelanguage.googleapis.com</text>
+
+<!-- Tarjeta derecha: respuesta Interaction -->
+<rect x="1130" y="250" width="400" height="430" rx="14" fill="#0f172a" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="1158" cy="280" r="6" fill="#22c55e"/>
+<text x="1178" y="286" font-family="Consolas,monospace" font-size="15" fill="#8fa9c9">interaction.json · response</text>
+<line x1="1130" y1="302" x2="1530" y2="302" stroke="#1e3a5f" stroke-width="1.5"/>
+<g>
+<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.50;.52;.94;1" dur="9s" repeatCount="indefinite"/>
+<circle cx="1162" cy="340" r="7" fill="#a855f7"/>
+<text x="1184" y="346" font-family="Consolas,monospace" font-size="17" fill="#e2ecf9">thought</text>
+<text x="1508" y="346" text-anchor="end" font-family="Consolas,monospace" font-size="13" fill="#a855f7">signature ✓</text>
+</g>
+<rect x="1162" y="358" width="340" height="3" rx="1.5" fill="#a855f7" opacity=".8"><animate attributeName="width" values="0;0;340;340;0" keyTimes="0;.52;.57;.94;1" dur="9s" repeatCount="indefinite"/></rect>
+<g>
+<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.56;.58;.94;1" dur="9s" repeatCount="indefinite"/>
+<circle cx="1162" cy="396" r="7" fill="#f59e0b"/>
+<text x="1184" y="402" font-family="Consolas,monospace" font-size="17" fill="#e2ecf9">function_call</text>
+<text x="1508" y="402" text-anchor="end" font-family="Consolas,monospace" font-size="13" fill="#f59e0b">get_weather()</text>
+</g>
+<rect x="1162" y="414" width="340" height="3" rx="1.5" fill="#f59e0b" opacity=".8"><animate attributeName="width" values="0;0;340;340;0" keyTimes="0;.58;.63;.94;1" dur="9s" repeatCount="indefinite"/></rect>
+<g>
+<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.62;.64;.94;1" dur="9s" repeatCount="indefinite"/>
+<circle cx="1162" cy="452" r="7" fill="#00d4ff"/>
+<text x="1184" y="458" font-family="Consolas,monospace" font-size="17" fill="#e2ecf9">model_output</text>
+<text x="1508" y="458" text-anchor="end" font-family="Consolas,monospace" font-size="13" fill="#00d4ff">text ✓</text>
+</g>
+<rect x="1162" y="470" width="340" height="3" rx="1.5" fill="#00d4ff" opacity=".8"><animate attributeName="width" values="0;0;340;340;0" keyTimes="0;.64;.69;.94;1" dur="9s" repeatCount="indefinite"/></rect>
+<line x1="1130" y1="496" x2="1530" y2="496" stroke="#1e3a5f" stroke-width="1.5"/>
+<g>
+<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.78;.80;.94;1" dur="9s" repeatCount="indefinite"/>
+<rect x="1152" y="512" width="200" height="34" rx="17" fill="rgba(34,197,94,.12)" stroke="rgba(34,197,94,.5)"/>
+<text x="1252" y="534" text-anchor="middle" font-family="Consolas,monospace" font-size="14" fill="#22c55e" font-weight="700">status: completed</text>
+</g>
+<text x="1152" y="590" font-family="Consolas,monospace" font-size="14" fill="#8fa9c9">usage.total_tokens:</text>
+<text x="1508" y="590" text-anchor="end" font-family="Consolas,monospace" font-size="18" font-weight="700" fill="#00d4ff">48<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.50;.52;.60;.62;1" dur="9s" repeatCount="indefinite"/></text>
+<text x="1508" y="590" text-anchor="end" font-family="Consolas,monospace" font-size="18" font-weight="700" fill="#00d4ff">112<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.64;.72;.74;1" dur="9s" repeatCount="indefinite"/></text>
+<text x="1508" y="590" text-anchor="end" font-family="Consolas,monospace" font-size="18" font-weight="700" fill="#22c55e">197<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.74;.76;.94;1" dur="9s" repeatCount="indefinite"/></text>
+<text x="1330" y="655" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="12" letter-spacing="3" fill="#4b6a94">RESPUESTA · INTERACTION</text>
+
+<!-- Rutas de datos -->
+<path id="cvPathA" d="M470 430 C 545 395, 600 395, 652 428" fill="none" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="5 7"/>
+<path id="cvPathB" d="M948 428 C 1000 395, 1070 395, 1128 430" fill="none" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="5 7"/>
+<path id="cvPathC" d="M1128 560 C 1010 680, 590 680, 472 560" fill="none" stroke="rgba(245,158,11,.35)" stroke-width="2" stroke-dasharray="5 7"/>
+<text x="560" y="385" text-anchor="middle" font-family="Consolas,monospace" font-size="12" fill="#00d4ff">interactions.create()</text>
+<text x="1038" y="385" text-anchor="middle" font-family="Consolas,monospace" font-size="12" fill="#22c55e">steps + output</text>
+<text x="800" y="700" text-anchor="middle" font-family="Consolas,monospace" font-size="12" fill="#f59e0b">function_result → bucle agente</text>
+
+<!-- Paquetes animados -->
+<circle cx="470" cy="430" r="8" fill="#00d4ff" filter="url(#cvSoft)">
+<animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.20;.32;1" path="M470 430 C 545 395, 600 395, 652 428"/>
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.20;.205;.315;.32;1" dur="9s" repeatCount="indefinite"/>
+</circle>
+<circle cx="948" cy="428" r="8" fill="#22c55e" filter="url(#cvSoft)">
+<animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.36;.48;1" path="M948 428 C 1000 395, 1070 395, 1128 430"/>
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.36;.365;.475;.48;1" dur="9s" repeatCount="indefinite"/>
+</circle>
+<circle cx="1128" cy="560" r="8" fill="#f59e0b" filter="url(#cvSoft)">
+<animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.55;.72;1" path="M1128 560 C 1010 680, 590 680, 472 560"/>
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.55;.555;.715;.72;1" dur="9s" repeatCount="indefinite"/>
+</circle>
+
+<!-- Chips inferiores -->
+<g font-family="'Segoe UI',system-ui,sans-serif" font-size="15" font-weight="600">
+<rect x="140" y="740" width="300" height="48" rx="24" fill="#0f172a" stroke="#1e3a5f"/>
+<text x="290" y="770" text-anchor="middle" fill="#dbe7f5">⚡ 1.048.576 tokens entrada</text>
+<rect x="480" y="740" width="300" height="48" rx="24" fill="#0f172a" stroke="#1e3a5f"/>
+<text x="630" y="770" text-anchor="middle" fill="#dbe7f5">📤 65.536 tokens salida</text>
+<rect x="820" y="740" width="300" height="48" rx="24" fill="#0f172a" stroke="#1e3a5f"/>
+<text x="970" y="770" text-anchor="middle" fill="#dbe7f5">🧠 thinking: low · medium · high</text>
+<rect x="1160" y="740" width="300" height="48" rx="24" fill="#0f172a" stroke="#1e3a5f"/>
+<text x="1310" y="770" text-anchor="middle" fill="#dbe7f5">🔗 Interactions API · GA 2026</text>
+</g>
+</svg>
+</template>
+
+<script>
+(function(){
+"use strict";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Montaje del SVG (mismo SVG en HOME y CRÉDITOS) ---------- */
+function mountCover(slot){
+  if(!slot) return;
+  slot.innerHTML = "";
+  var tpl = document.getElementById("tplCover");
+  var frag = tpl.content.cloneNode(true);
+  if(REDUCED){
+    var smil = frag.querySelectorAll("animate,animateTransform,animateMotion,set");
+    for(var i=0;i<smil.length;i++){ smil[i].parentNode.removeChild(smil[i]); }
+  }
+  slot.appendChild(frag);
+}
+
+/* ---------- SPA: navegación ---------- */
+var sections = document.querySelectorAll(".section");
+var navBtns = document.querySelectorAll(".nav-link, #creditsBtn");
+
+function showSection(id){
+  var target = document.getElementById(id);
+  if(!target) return;
+  for(var i=0;i<sections.length;i++){
+    sections[i].classList.toggle("active", sections[i].id === id);
+  }
+  for(var j=0;j<navBtns.length;j++){
+    var isMatch = navBtns[j].getAttribute("data-target") === id;
+    navBtns[j].classList.toggle("active", isMatch);
+    if(isMatch && navBtns[j].scrollIntoView){
+      try{ navBtns[j].scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"}); }catch(e){}
+    }
+  }
+  if(id === "sec-creditos"){ mountCover(document.getElementById("creditsSvgSlot")); }
+  window.scrollTo(0,0);
+  updateProgress();
+}
+
+for(var b=0;b<navBtns.length;b++){
+  (function(btn){
+    btn.addEventListener("click", function(ev){
+      ev.preventDefault();
+      showSection(btn.getAttribute("data-target"));
+    });
+  })(navBtns[b]);
+}
+
+/* ---------- Barra de progreso + botón volver arriba ---------- */
+var bar = document.getElementById("progressBar");
+var backTop = document.getElementById("backToTop");
+function updateProgress(){
+  var doc = document.documentElement;
+  var max = doc.scrollHeight - doc.clientHeight;
+  var p = max > 0 ? (doc.scrollTop || document.body.scrollTop) / max * 100 : 0;
+  bar.style.width = Math.min(100, Math.max(0,p)) + "%";
+  var st = doc.scrollTop || document.body.scrollTop;
+  if(st > 400){ backTop.classList.add("show"); } else { backTop.classList.remove("show"); }
+}
+window.addEventListener("scroll", updateProgress, {passive:true});
+window.addEventListener("resize", updateProgress);
+backTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior: REDUCED ? "auto" : "smooth"}); });
+
+/* ---------- Tabs ---------- */
+var tabBtns = document.querySelectorAll(".tab-btn");
+for(var t=0;t<tabBtns.length;t++){
+  (function(tb){
+    tb.addEventListener("click", function(){
+      var group = tb.closest(".card");
+      var btns = group.querySelectorAll(".tab-btn");
+      var panels = group.querySelectorAll(".tab-panel");
+      for(var i=0;i<btns.length;i++){ btns[i].classList.remove("active"); }
+      for(var j=0;j<panels.length;j++){ panels[j].classList.remove("active"); }
+      tb.classList.add("active");
+      var panel = document.getElementById(tb.getAttribute("data-tp"));
+      if(panel){ panel.classList.add("active"); }
+    });
+  })(tabBtns[t]);
+}
+
+/* ---------- Acordeones ---------- */
+var accHeads = document.querySelectorAll(".acc-head");
+for(var a=0;a<accHeads.length;a++){
+  (function(head){
+    head.addEventListener("click", function(){
+      var acc = head.parentElement;
+      var panel = acc.querySelector(".acc-panel");
+      var open = acc.classList.toggle("open");
+      panel.style.maxHeight = open ? panel.scrollHeight + "px" : "0px";
+    });
+  })(accHeads[a]);
+}
+
+/* ---------- Bloques de código: barra + botón copiar ---------- */
+var boxes = document.querySelectorAll(".codebox");
+for(var c=0;c<boxes.length;c++){
+  var box = boxes[c];
+  var langLabel = box.getAttribute("data-lang") || "código";
+  var barEl = document.createElement("div");
+  barEl.className = "codebar";
+  var spanLang = document.createElement("span");
+  spanLang.className = "lang";
+  spanLang.textContent = langLabel;
+  var copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "copybtn";
+  copyBtn.textContent = "📋 Copiar";
+  (function(btn, src){
+    btn.addEventListener("click", function(){
+      var text = src.textContent;
+      function done(){ btn.textContent = "✅ Copiado"; setTimeout(function(){ btn.textContent = "📋 Copiar"; }, 1800); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  })(copyBtn, box.querySelector("pre"));
+  barEl.appendChild(spanLang);
+  barEl.appendChild(copyBtn);
+  box.insertBefore(barEl, box.firstChild);
+}
+
+/* ---------- Checklist interactivo ---------- */
+var chks = document.querySelectorAll(".chk");
+var chkCount = document.getElementById("chkCount");
+var chkBar = document.getElementById("chkBar");
+function refreshChk(){
+  var total = chks.length, doneCount = 0;
+  for(var i=0;i<chks.length;i++){
+    if(chks[i].checked){ doneCount++; chks[i].closest(".chk-item").classList.add("done"); }
+    else { chks[i].closest(".chk-item").classList.remove("done"); }
+  }
+  chkCount.textContent = doneCount + " / " + total + " completados";
+  chkBar.style.width = (total ? doneCount/total*100 : 0) + "%";
+}
+for(var k=0;k<chks.length;k++){ chks[k].addEventListener("change", refreshChk); }
+refreshChk();
+
+/* ---------- Filtro del glosario ---------- */
+var glossInput = document.getElementById("glossSearch");
+var glossItems = document.querySelectorAll(".gloss-item");
+glossInput.addEventListener("input", function(){
+  var q = glossInput.value.toLowerCase().trim();
+  for(var g=0;g<glossItems.length;g++){
+    var txt = glossItems[g].textContent.toLowerCase();
+    glossItems[g].classList.toggle("hidden", q !== "" && txt.indexOf(q) === -1);
+  }
+});
+
+/* ---------- Inicio ---------- */
+mountCover(document.getElementById("homeSvgSlot"));
+mountCover(document.getElementById("creditsSvgSlot"));
+updateProgress();
+})();
+</script>
+</body>
+</html>
